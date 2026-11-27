@@ -3,50 +3,97 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Shivom Medicine Stock</title>
+<meta name="theme-color" content="#1a7fae">
+<title>Shivom Eye Care | Medicine Stock</title>
 <style>
-:root{--bg:#f5f7fa;--card:#fff;--tx:#17212f;--mut:#667085;--ln:#d9dfe7;--pri:#17365d;--priTx:#fff;--ok:#1b7f4b;--okBg:#e3f5ea;--warn:#9a5b00;--warnBg:#fff1d6;--bad:#b42318;--badBg:#fde8e6;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151c;--card:#19212b;--tx:#e8edf3;--mut:#9aa6b6;--ln:#2d3846;--pri:#6ea0e6;--priTx:#0b1522;--ok:#5fd49a;--okBg:#12301f;--warn:#f2b650;--warnBg:#3a2a0a;--bad:#ff8a80;--badBg:#3d1512;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#10151c;--card:#19212b;--tx:#e8edf3;--mut:#9aa6b6;--ln:#2d3846;--pri:#6ea0e6;--priTx:#0b1522;--ok:#5fd49a;--okBg:#12301f;--warn:#f2b650;--warnBg:#3a2a0a;--bad:#ff8a80;--badBg:#3d1512;color-scheme:dark}
+:root{--bg:#f1f8fc;--card:#fff;--tx:#1d2a33;--mut:#5b6e7c;--ln:#d3e5ef;--pri:#1a7fae;--priTx:#fff;--acc:#45b0dc;--wm:#262a2e;--ok:#1b7f4b;--okBg:#e3f5ea;--warn:#9a5b00;--warnBg:#fff1d6;--bad:#b42318;--badBg:#fde8e6;--hg1:#145f84;--hg2:#2893c4;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e161c;--card:#162129;--tx:#e6eff5;--mut:#93a8b6;--ln:#283a46;--pri:#4db6e4;--priTx:#06222f;--acc:#45b0dc;--wm:#f2f5f7;--ok:#5fd49a;--okBg:#12301f;--warn:#f2b650;--warnBg:#3a2a0a;--bad:#ff8a80;--badBg:#3d1512;--hg1:#0f3a50;--hg2:#165a7c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e161c;--card:#162129;--tx:#e6eff5;--mut:#93a8b6;--ln:#283a46;--pri:#4db6e4;--priTx:#06222f;--acc:#45b0dc;--wm:#f2f5f7;--ok:#5fd49a;--okBg:#12301f;--warn:#f2b650;--warnBg:#3a2a0a;--bad:#ff8a80;--badBg:#3d1512;--hg1:#0f3a50;--hg2:#165a7c;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 .wrap{max-width:1000px;margin:0 auto;padding:12px}
-h1{font-size:19px;margin:4px 0 2px}.sub{color:var(--mut);font-size:13px;margin-bottom:10px}
+/* brand bar */
+.brandbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 2px 10px;border-bottom:3px solid var(--acc);margin-bottom:12px}
+.logo{width:54px;height:54px;flex:none;animation:spin 60s linear infinite}
+.logo:hover{animation-duration:6s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.wm{line-height:1}.wm b{display:block;font-size:26px;letter-spacing:1px;color:var(--wm);font-weight:800}.wm span{display:block;font-size:13px;letter-spacing:5px;color:var(--acc);font-weight:700;margin-top:3px}
+.brandbar .sp{flex:1}
+#hd{font-size:12px;color:var(--mut);text-align:right}
+/* hero */
+.hero{background:linear-gradient(135deg,var(--hg1),var(--hg2));color:#fff;border-radius:14px;padding:16px;margin:4px 0 12px;box-shadow:0 6px 18px rgba(26,127,174,.25)}
+.hero h2{margin:0 0 2px;font-size:20px}
+.hero .tip{min-height:20px;opacity:.95;font-size:13.5px;transition:opacity .4s}
+.hero .hm{margin:10px 0;padding:8px 10px;background:rgba(255,255,255,.16);border-radius:8px;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.tile{background:rgba(255,255,255,.16);border-radius:10px;padding:8px 10px}
+.tile .n{font-size:24px;font-weight:800}.tile .l{font-size:12px;opacity:.9}
+.qa{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.qa button{background:#fff;color:#145f84;border:0;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.qa button:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(0,0,0,.2)}
 .bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 button,select,input{font:inherit;color:var(--tx)}
-.chip,.tab{border:1px solid var(--ln);background:var(--card);padding:7px 12px;border-radius:999px;cursor:pointer}
+.chip,.tab{border:1px solid var(--ln);background:var(--card);padding:7px 12px;border-radius:999px;cursor:pointer;transition:transform .12s,border-color .12s}
+.chip:hover,.tab:hover{transform:translateY(-1px);border-color:var(--acc)}
 .on{background:var(--pri);color:var(--priTx);border-color:var(--pri)}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0}.tab{white-space:nowrap;border-radius:8px}
-.card{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:12px;margin:10px 0}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px;margin:10px 0;transition:box-shadow .15s}
+.card:hover{box-shadow:0 3px 12px rgba(26,127,174,.12)}
 label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
 input,select{width:100%;padding:8px;border:1px solid var(--ln);border-radius:8px;background:var(--bg)}
+input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 10px}
-.btn{background:var(--pri);color:var(--priTx);border:0;padding:10px 16px;border-radius:8px;cursor:pointer;margin-top:12px;font-weight:600}
+.btn{background:var(--pri);color:var(--priTx);border:0;padding:10px 16px;border-radius:8px;cursor:pointer;margin-top:12px;font-weight:600;transition:transform .12s,filter .12s}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.btn:active{transform:scale(.97)}
 .sm{padding:4px 8px;margin:0;font-size:12px;background:transparent;color:var(--bad);border:1px solid var(--ln);border-radius:6px;cursor:pointer}
 .tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--ln);white-space:nowrap}th{color:var(--mut);font-size:12px}
+tr:hover td{background:rgba(69,176,220,.07)}
 .num{text-align:right}.badge{padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600}
 .ok{background:var(--okBg);color:var(--ok)}.soon{background:var(--warnBg);color:var(--warn)}.exp{background:var(--badBg);color:var(--bad)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.cards .card{margin:0}.big{font-size:22px;font-weight:700}
-.mut{color:var(--mut);font-size:13px}.bg{height:8px;background:var(--pri);border-radius:4px;min-width:2px}
-.seg{display:flex;gap:6px}.seg label{flex:1;margin:0;border:1px solid var(--ln);border-radius:8px;padding:8px;text-align:center;cursor:pointer;color:var(--tx);font-size:14px}
+.mut{color:var(--mut);font-size:13px}.bg{height:8px;background:linear-gradient(90deg,var(--pri),var(--acc));border-radius:4px;min-width:2px}
+.seg{display:flex;gap:6px}.seg label{flex:1;margin:0;border:1px solid var(--ln);border-radius:8px;padding:8px;text-align:center;cursor:pointer;color:var(--tx);font-size:14px;transition:border-color .12s}
+.seg label:hover{border-color:var(--acc)}
 .seg input{display:none}.seg input:checked+span{font-weight:700;color:var(--pri)}
-#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--pri);color:var(--priTx);padding:8px 14px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none}
-@media print{:root:root:root{--bg:#fff;--card:#fff;--tx:#000;--mut:#444;--ln:#bbb;--pri:#17365d;--priTx:#fff;--ok:#1b7f4b;--okBg:#e3f5ea;--warn:#9a5b00;--warnBg:#fff1d6;--bad:#b42318;--badBg:#fde8e6;color-scheme:light}#br,#tabs,#msg,#toast,.noprint,h1,.sub{display:none!important}body{font-size:12px}.wrap{max-width:none;padding:0}table{font-size:11px}th,td{padding:4px 6px}.card{break-inside:avoid}tr{break-inside:avoid}.tw{overflow:visible}.badge{border:1px solid #888}}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--pri);color:var(--priTx);padding:9px 16px;border-radius:10px;opacity:0;transition:.2s;pointer-events:none;z-index:100;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.cf{position:fixed;bottom:60px;width:8px;height:12px;border-radius:2px;z-index:99;pointer-events:none;animation:cf 1s ease-out forwards}
+@keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+/* footer */
+.ft{margin-top:22px;padding-top:14px;border-top:3px solid var(--acc)}
+.ft h3{margin:0 0 8px;font-size:15px;color:var(--wm)}
+.ft .br{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.ft .card{margin:0}.ft b{color:var(--pri)}
+.ft a{color:var(--pri);text-decoration:none;font-weight:600}.ft a:hover{text-decoration:underline}
+.ft .cp{text-align:center;margin:12px 0 4px;color:var(--mut);font-size:12px}
+@media (prefers-reduced-motion:reduce){.logo{animation:none}*{transition:none!important}}
+@media print{:root:root:root{--bg:#fff;--card:#fff;--tx:#000;--mut:#444;--ln:#bbb;--pri:#17365d;--priTx:#fff;--ok:#1b7f4b;--okBg:#e3f5ea;--warn:#9a5b00;--warnBg:#fff1d6;--bad:#b42318;--badBg:#fde8e6;color-scheme:light}#br,#tabs,#msg,#toast,.noprint,.brandbar,.hero,.ft{display:none!important}body{font-size:12px}.wrap{max-width:none;padding:0}table{font-size:11px}th,td{padding:4px 6px}.card{break-inside:avoid}tr{break-inside:avoid}.tw{overflow:visible}.badge{border:1px solid #888}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>Shivom Eye Care: Medicine Stock</h1>
-<div class="sub">Daily stock in, daily sales out, expiry status and month-end count.</div>
-<div class="sub noprint" id="hd" hidden><span id="who"></span><span id="lu"></span> <button class="sm" id="lo" style="color:var(--tx)">Sign out</button></div>
-<div id="login" class="card" hidden style="max-width:380px;margin:30px auto"><h3 style="margin:0 0 6px">Staff sign in</h3><div class="mut">Use the email and password given by the clinic admin.</div><label>Email</label><input id="em" type="email" autocomplete="username"><label>Password</label><input id="pw" type="password" autocomplete="current-password"><button class="btn" id="li">Sign in</button><div id="le" style="color:var(--bad);margin-top:8px;font-size:13px"></div></div>
+<div class="brandbar noprint">
+<div class="logo" aria-hidden="true"></div>
+<div class="wm"><b>SHIVOM</b><span>EYE CARE</span></div>
+<div class="sp"></div>
+<div id="hd" hidden><div><span id="who"></span></div><div><span id="lu"></span> <button class="sm" id="lo" style="color:var(--tx)">Sign out</button></div></div>
+</div>
+<div id="login" class="card" hidden style="max-width:400px;margin:24px auto"><h3 style="margin:0 0 4px">Welcome to Shivom Eye Care 👋</h3><div class="mut" style="margin-bottom:6px">Great to see you! Sign in with the email and password given by the clinic admin to keep our medicine stock fresh and our patients safe.</div><label>Email</label><input id="em" type="email" autocomplete="username"><label>Password</label><input id="pw" type="password" autocomplete="current-password"><button class="btn" id="li" style="width:100%">Sign in</button><div id="le" style="color:var(--bad);margin-top:8px;font-size:13px"></div></div>
 <div id="app" hidden>
+<div class="hero noprint" id="hero"></div>
 <div class="bar" id="br"></div>
 <div class="tabs" id="tabs"></div>
 <div id="msg" class="mut">Loading shared data...</div>
 <div id="main"></div></div>
+<div class="ft noprint" id="ft">
+<h3>Visit or call us 💙</h3>
+<div class="br">
+<div class="card"><b>Gurugram</b><div class="mut" style="margin:4px 0 6px">B-80, Pocket C, Mayfield Garden, Sector 50, Gurugram, Haryana 122018</div><a href="tel:+919485740077">📞 094857 40077</a> &nbsp;|&nbsp; <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Shivom+Eye+Care+B-80+Pocket+C+Mayfield+Garden+Sector+50+Gurugram+122018">📍 Open in Maps</a></div>
+<div class="card"><b>Delhi (Kalkaji)</b><div class="mut" style="margin:4px 0 6px">DDA Flats Kalkaji, Block L 1, Kalkaji, New Delhi, Delhi 110019</div><a href="tel:+917827133830">📞 078271 33830</a> &nbsp;|&nbsp; <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Shivom+Eye+Care+DDA+Flats+Kalkaji+Block+L1+New+Delhi+110019">📍 Open in Maps</a></div>
+</div>
+<div class="cp">Shivom Eye Care | Caring for your vision, every day.</div>
+</div>
 </div>
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -56,11 +103,17 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 let asOn=null,moves=[],catF='All',tab='entry',branch=ls('branch')||'All',filt='all',q='',month=today().slice(0,7),logDate=today(),dirty=false;
-const TABS=[['entry','Entry'],['stock','Stock & Expiry'],['sales','Sales Report'],['count','Month-end Count'],['summary','Summary / Print']];
+const TABS=[['entry','📝 Entry'],['stock','📦 Stock & Expiry'],['sales','📈 Sales Report'],['count','🧮 Month-end Count'],['summary','🖨️ Summary / Print']];
 const BR=['Delhi','Gurugram','All'];
 const CATS=['Lubricants / Artificial tears','Lubricant gels','Steroid eye drops','Antibiotic eye drops','Antibiotic + steroid combination','NSAID eye drops','Antiallergic / Mast cell stabilisers','Anti-glaucoma drops','Mydriatics / Cycloplegics','Antiviral','Antifungal','Eye ointments','Local anaesthetics','Diagnostic (dyes, etc.)','Oral medicines / Supplements','Injections','Other'];
 const rs=n=>'Rs. '+(Math.round(n*100)/100).toLocaleString('en-IN');
 function toast(t){const e=$('#toast');e.textContent=t;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,1800)}
+const CHEERS=['Saved! Nice work 🎉','Entry recorded ✅','Stock updated, thank you! 🙌','Done! Every entry counts 💙'];
+const cheer=()=>CHEERS[Math.floor(Math.random()*CHEERS.length)];
+function burst(){if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=['#45b0dc','#1a7fae','#8ad0ec','#f2b650','#5fd49a'];for(let i=0;i<26;i++){const d=document.createElement('i');d.className='cf';d.style.cssText='left:'+(50+(Math.random()-.5)*20)+'%;background:'+c[i%5]+';--x:'+((Math.random()-.5)*360)+'px;--y:'+(-(120+Math.random()*220))+'px;--r:'+(Math.random()*720)+'deg';document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}}
+/* brand iris logo (recreated as SVG) */
+function iris(){let s='<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="12" fill="none" stroke="#45b0dc" stroke-width="1" opacity=".5"/>';const cols=['#1a7fae','#45b0dc','#262a2e','#8ad0ec','#2c6f94'];for(let i=0;i<64;i++){const a=i/64*Math.PI*2,r1=15+Math.abs(Math.sin(i*7.3))*5,r2=34+Math.abs(Math.sin(i*3.1))*14;s+='<line x1="'+(50+Math.cos(a)*r1).toFixed(1)+'" y1="'+(50+Math.sin(a)*r1).toFixed(1)+'" x2="'+(50+Math.cos(a)*r2).toFixed(1)+'" y2="'+(50+Math.sin(a)*r2).toFixed(1)+'" stroke="'+cols[i%5]+'" stroke-width="1.6" stroke-linecap="round"/>'}return s+'</svg>'}
+document.querySelectorAll('.logo').forEach(e=>e.innerHTML=iris());
 const AS=()=>asOn||today();
 const fmt=d=>new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
 function lastEntry(){if(!moves.length)return 'none yet';const m=moves.reduce((a,b)=>b.ts>a.ts?b:a);return new Date(m.ts).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})+(m.by?' by '+m.by:'')}
@@ -71,14 +124,31 @@ function stock(br){const m={};for(const x of moves){if(br!=='All'&&x.branch!==br
 const r=m[k]||(m[k]={branch:x.branch,med:x.med,exp:x.exp,cat:x.cat||'Uncategorised',mrp:0,qty:0});if(x.type==='in'){if(x.cat)r.cat=x.cat;r.mrp=+x.mrp||0}
 r.qty+=x.type==='in'?x.qty:x.type==='adjust'?x.qty:-x.qty}
 return Object.values(m).sort((a,b)=>a.exp.localeCompare(b.exp)||a.med.localeCompare(b.med))}
+/* HERO / WELCOME */
+const TIPS=['Fresh stock, safe patients, happy clinic 💙','Tip: use batches expiring first (earliest expiry out first).','Every accurate entry today saves a scramble tomorrow.','Tip: do the month-end count on the last working day.','Small habits, big difference: log sales the same day ✨','Our patients trust us with their eyes. Thank you for caring! 👁️'];
+let tipI=0,heroAnim=false;
+function greet(){const h=new Date().getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'}
+function countUp(el,n){if(!el)return;if(heroAnim||n===0){el.textContent=n;return}let i=0;const t=setInterval(()=>{i++;el.textContent=Math.round(n*i/14);if(i>=14)clearInterval(t)},30)}
+function hero(){const el=$('#hero');if(!el)return;
+const sv=asOn;asOn=null;
+const all=stock(branch).filter(r=>r.qty>0),ex=all.filter(r=>status(r.exp)==='exp').length,so=all.filter(r=>status(r.exp)==='soon').length,td=moves.filter(x=>x.date===today()&&(branch==='All'||x.branch===branch)).length;
+asOn=sv;
+const nm=(ls('by')||'').split(/[.@_\s]/)[0]||'team',name=nm.charAt(0).toUpperCase()+nm.slice(1);
+const msg=ex>0?'⚠️ '+ex+' expired batch'+(ex>1?'es':'')+' still on record. Open Stock &amp; Expiry to write off.':so>0?'⏳ '+so+' batch'+(so>1?'es':'')+' expiring within 90 days. Use these first!':'✅ Everything is fresh and in order. Wonderful work, team! 💙';
+el.innerHTML='<h2>'+greet()+', '+esc(name)+'! 👋</h2><div class="tip" id="tip">'+esc(TIPS[tipI])+'</div><div class="hm">'+msg+'</div><div class="tiles"><div class="tile"><div class="n" data-n="'+all.length+'">0</div><div class="l">Batches in stock</div></div><div class="tile"><div class="n" data-n="'+so+'">0</div><div class="l">Expiring in 90 days</div></div><div class="tile"><div class="n" data-n="'+ex+'">0</div><div class="l">Expired on record</div></div><div class="tile"><div class="n" data-n="'+td+'">0</div><div class="l">Entries today</div></div></div><div class="qa"><button data-qa="in">➕ Add stock</button><button data-qa="out">🛒 Record a sale</button><button data-qa="stock">⏰ Check expiry</button></div>';
+el.querySelectorAll('[data-n]').forEach(n=>countUp(n,+n.dataset.n));heroAnim=true}
+setInterval(()=>{const t=$('#tip');if(!t)return;t.style.opacity=0;setTimeout(()=>{tipI=(tipI+1)%TIPS.length;t.textContent=TIPS[tipI];t.style.opacity=1},400)},7000);
+document.addEventListener('click',e=>{const a=e.target.closest('[data-qa]');if(!a)return;const v=a.dataset.qa;dirty=false;
+if(v==='stock'){tab='stock';filt='soon';asOn=null;render();window.scrollTo({top:0,behavior:'smooth'});return}
+tab='entry';asOn=null;render();const r=document.querySelector('input[name=ty][value='+v+']');if(r){r.checked=true;sync()}window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>{const f=$(v==='in'?'#med':'#pk');if(f)f.focus()},300)});
 function nav(){
 $('#br').innerHTML=BR.map(b=>`<button class="chip ${b===branch?'on':''}" data-b="${b}">${b==='All'?'Both branches':b}</button>`).join('');
 $('#tabs').innerHTML=TABS.map(t=>`<button class="tab ${t[0]===tab?'on':''}" data-t="${t[0]}">${t[1]}</button>`).join('');}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-b]'),t=e.target.closest('[data-t]');
-if(b){branch=b.dataset.b;ls('branch',branch);dirty=false;nav();render()}
+if(b){branch=b.dataset.b;ls('branch',branch);dirty=false;nav();render();hero()}
 if(t){tab=t.dataset.t;dirty=false;if(tab==='entry'||tab==='count')asOn=null;nav();render()}});
 function render(){nav();({entry:rEntry,stock:rStock,sales:rSales,count:rCount,summary:rSummary})[tab]()}
-function onData(){$('#msg').style.display='none';$('#lu').textContent=' | Last entry saved: '+lastEntry();const f=document.activeElement.id;if(tab==='entry')refreshEntry();else if(f!=='sq'&&f!=='ao'&&!(dirty&&tab==='count'))render()}
+function onData(){$('#msg').style.display='none';$('#lu').textContent='Last entry saved: '+lastEntry();hero();const f=document.activeElement.id;if(tab==='entry')refreshEntry();else if(f!=='sq'&&f!=='ao'&&!(dirty&&tab==='count'))render()}
 /* ENTRY */
 function rEntry(){
 const fb=branch!=='All'?branch:(ls('fb')||'Delhi');
@@ -104,7 +174,7 @@ const b=$('#fb').value,cur=$('#pk').value,rows=stock(b).filter(r=>r.qty>0);
 $('#pk').innerHTML=rows.length?rows.map(r=>`<option value="${esc([r.med,r.exp].join('|'))}">${esc(r.med)} | exp ${esc(r.exp)} | left ${r.qty}${status(r.exp)==='exp'?' | EXPIRED':''}</option>`).join(''):'<option value="">No stock in this branch yet</option>';
 if(cur)$('#pk').value=cur;
 const L=moves.filter(x=>x.date===logDate).sort((a,b)=>b.ts-a.ts);
-$('#log').innerHTML=L.length?`<table><tr><th>Branch</th><th>Type</th><th>Medicine</th><th>Category</th><th>Expiry</th><th class="num">Qty</th><th>By</th><th></th></tr>${L.map(x=>`<tr><td>${esc(x.branch)}</td><td>${esc({in:'IN',out:'OUT',writeoff:'WRITE-OFF',adjust:'COUNT ADJ'}[x.type])}</td><td>${esc(x.med)}</td><td>${esc(x.cat||'')}</td><td>${esc(x.exp)}</td><td class="num">${x.qty}</td><td>${esc(x.by||'')}</td><td><button class="sm" data-del="${x.id}">Delete</button></td></tr>`).join('')}</table>`:'<div class="mut">No entries on this date.</div>'}
+$('#log').innerHTML=L.length?`<table><tr><th>Branch</th><th>Type</th><th>Medicine</th><th>Category</th><th>Expiry</th><th class="num">Qty</th><th>By</th><th></th></tr>${L.map(x=>`<tr><td>${esc(x.branch)}</td><td>${esc({in:'IN',out:'OUT',writeoff:'WRITE-OFF',adjust:'COUNT ADJ'}[x.type])}</td><td>${esc(x.med)}</td><td>${esc(x.cat||'')}</td><td>${esc(x.exp)}</td><td class="num">${x.qty}</td><td>${esc(x.by||'')}</td><td><button class="sm" data-del="${x.id}">Delete</button></td></tr>`).join('')}</table>`:'<div class="mut">No entries on this date yet. Ready when you are! 🚀</div>'}
 document.addEventListener('click',async e=>{const d=e.target.closest('[data-del]');if(!d||!col)return;if(!confirm('Delete this entry? Stock will change accordingly.'))return;try{await col.doc(d.dataset.del).delete();toast('Deleted')}catch(err){toast('Could not delete')}});
 async function save(){const t=tyv(),b=$('#fb').value,qty=parseInt($('#qt').value,10);let med,exp,cat='Uncategorised',mrp=0;
 if(!(qty>0))return toast('Enter a quantity');
@@ -114,7 +184,7 @@ const r=stock(b).find(r=>r.med===med&&r.exp===exp);if(r){cat=r.cat;mrp=r.mrp}
 if(t==='out'&&status(exp)==='exp')return alert('This batch is expired. Use Write-off instead.');
 if(r&&qty>r.qty&&!confirm('Quantity is more than stock left ('+r.qty+'). Save anyway?'))return}
 ls('by',$('#by').value);
-try{await col.add({ts:Date.now(),date:$('#dt').value||today(),branch:b,type:t,med,exp,cat,mrp,qty,note:$('#nt').value.trim(),by:$('#by').value.trim()});$('#qt').value='';$('#nt').value='';toast('Saved')}catch(err){toast('Could not save. Check the internet and try again.')}}
+try{await col.add({ts:Date.now(),date:$('#dt').value||today(),branch:b,type:t,med,exp,cat,mrp,qty,note:$('#nt').value.trim(),by:$('#by').value.trim()});$('#qt').value='';$('#nt').value='';toast(cheer());burst()}catch(err){toast('Could not save. Check the internet and try again.')}}
 /* STOCK */
 function rStock(){const all=stock(branch).filter(r=>r.qty>0);
 const ex=all.filter(r=>status(r.exp)==='exp'),so=all.filter(r=>status(r.exp)==='soon');
@@ -126,19 +196,19 @@ $('#main').innerHTML=`<div class="g"><div><label>Stock as on date</label><input 
 <div class="bar">${F.map(f=>`<button class="chip ${filt===f[0]?'on':''}" data-f="${f[0]}">${f[1]}</button>`).join('')}</div>
 <select id="cf" style="margin-bottom:8px">${['All',...CATS,'Uncategorised'].map(c=>`<option${c===catF?' selected':''}>${esc(c)}</option>`).join('')}</select>
 <input id="sq" placeholder="Search medicine" value="${esc(q)}">
-<div class="card tw">${rows.length?`<table><tr><th>Medicine</th><th>Category</th><th>Expiry</th><th class="num">In stock</th><th class="num">MRP</th><th class="num">Value at MRP</th><th>Status</th>${branch==='All'?'<th>Branch</th>':''}<th></th></tr>${rows.map(r=>{const s=status(r.exp);return`<tr><td>${esc(r.med)}</td><td>${esc(r.cat)}</td><td>${esc(r.exp)}</td><td class="num">${r.qty}</td><td class="num">${r.mrp?rs(r.mrp):''}</td><td class="num">${r.mrp?rs(r.mrp*r.qty):''}</td><td><span class="badge ${s}">${SL[s]}</span></td>${branch==='All'?`<td>${esc(r.branch)}</td>`:''}<td>${s==='exp'&&!asOn?`<button class="sm" data-wo="${esc([r.branch,r.med,r.exp,r.qty].join('|'))}">Write off</button>`:''}</td></tr>`}).join('')}</table>`:'<div class="mut">Nothing to show. Add stock in the Entry tab.</div>'}</div>`;
+<div class="card tw">${rows.length?`<table><tr><th>Medicine</th><th>Category</th><th>Expiry</th><th class="num">In stock</th><th class="num">MRP</th><th class="num">Value at MRP</th><th>Status</th>${branch==='All'?'<th>Branch</th>':''}<th></th></tr>${rows.map(r=>{const s=status(r.exp);return`<tr><td>${esc(r.med)}</td><td>${esc(r.cat)}</td><td>${esc(r.exp)}</td><td class="num">${r.qty}</td><td class="num">${r.mrp?rs(r.mrp):''}</td><td class="num">${r.mrp?rs(r.mrp*r.qty):''}</td><td><span class="badge ${s}">${SL[s]}</span></td>${branch==='All'?`<td>${esc(r.branch)}</td>`:''}<td>${s==='exp'&&!asOn?`<button class="sm" data-wo="${esc([r.branch,r.med,r.exp,r.qty].join('|'))}">Write off</button>`:''}</td></tr>`}).join('')}</table>`:'<div class="mut">Nothing to show here. Add stock in the Entry tab. 🌱</div>'}</div>`;
 $('#ao').onchange=e=>{asOn=(e.target.value&&e.target.value<today())?e.target.value:null;rStock()};$('#cf').onchange=e=>{catF=e.target.value;rStock()};$('#sq').oninput=e=>{q=e.target.value;rStock();const s=$('#sq');s.focus();s.setSelectionRange(q.length,q.length)}}
 document.addEventListener('click',async e=>{const f=e.target.closest('[data-f]'),w=e.target.closest('[data-wo]');
 if(f){filt=f.dataset.f;rStock()}
 if(w&&col){const[b,med,exp,qty]=w.dataset.wo.split('|');const r=stock(b).find(r=>r.med===med&&r.exp===exp)||{};if(!confirm('Write off '+qty+' of '+med+' (exp '+exp+')?'))return;
-try{await col.add({ts:Date.now(),date:today(),branch:b,type:'writeoff',med,exp,cat:r.cat||'Uncategorised',mrp:r.mrp||0,qty:+qty,note:'Expired write-off',by:ls('by')||''});toast('Written off')}catch(err){toast('Could not save')}}});
+try{await col.add({ts:Date.now(),date:today(),branch:b,type:'writeoff',med,exp,cat:r.cat||'Uncategorised',mrp:r.mrp||0,qty:+qty,note:'Expired write-off',by:ls('by')||''});toast('Written off. Shelf is cleaner! ✨')}catch(err){toast('Could not save')}}});
 /* SALES */
 function rSales(){const m={};for(const x of moves){if(x.type!=='out'||!x.date.startsWith(month)||(branch!=='All'&&x.branch!==branch)||(catF!=='All'&&(x.cat||'Uncategorised')!==catF))continue;const k=x.med.toLowerCase(),e=m[k]||(m[k]={med:x.med,cat:x.cat||'Uncategorised',qty:0,val:0});e.qty+=x.qty;e.val+=x.qty*(+x.mrp||0)}
 const L=Object.values(m).sort((a,b)=>b.qty-a.qty),mx=L.length?L[0].qty:1,sold=new Set(Object.keys(m));
 const slow=[...new Set(stock(branch).filter(r=>r.qty>0&&(catF==='All'||r.cat===catF)).map(r=>r.med))].filter(n=>!sold.has(n.toLowerCase()));
 $('#main').innerHTML=`<div class="card"><div class="g"><div><label>Month</label><input type="month" id="mo" value="${month}"></div><div><label>Category</label><select id="sc">${['All',...CATS,'Uncategorised'].map(c=>`<option${c===catF?' selected':''}>${esc(c)}</option>`).join('')}</select></div></div>
-<h3 style="margin:12px 0 6px">Most sold or used</h3>${L.length?`<table>${L.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.med)}</td><td>${esc(r.cat)}</td><td class="num">${r.qty}</td><td class="num">${r.val?rs(r.val):''}</td><td style="width:30%"><div class="bg" style="width:${Math.round(r.qty/mx*100)}%"></div></td></tr>`).join('')}</table>`:'<div class="mut">No sales entered for this month.</div>'}</div>
-<div class="card"><h3 style="margin:0 0 6px">In stock but not sold this month</h3>${slow.length?slow.map(n=>`<div>${esc(n)}</div>`).join(''):'<div class="mut">None.</div>'}</div>`;
+<h3 style="margin:12px 0 6px">🏆 Most sold or used</h3>${L.length?`<table>${L.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.med)}</td><td>${esc(r.cat)}</td><td class="num">${r.qty}</td><td class="num">${r.val?rs(r.val):''}</td><td style="width:30%"><div class="bg" style="width:${Math.round(r.qty/mx*100)}%"></div></td></tr>`).join('')}</table>`:'<div class="mut">No sales entered for this month yet.</div>'}</div>
+<div class="card"><h3 style="margin:0 0 6px">In stock but not sold this month</h3>${slow.length?slow.map(n=>`<div>${esc(n)}</div>`).join(''):'<div class="mut">None. Everything is moving! 🎉</div>'}</div>`;
 $('#mo').onchange=e=>{month=e.target.value||month;rSales()};$('#sc').onchange=e=>{catF=e.target.value;rSales()}}
 /* COUNT */
 function rCount(){if(branch==='All'){$('#main').innerHTML='<div class="card">Choose Delhi or Gurugram above to do the month-end count, because each branch is counted separately.</div>';return}
@@ -148,9 +218,9 @@ $('#main').innerHTML=`<div class="card"><div class="mut">Count the physical stoc
 <button class="btn" id="cs">Save count and correct stock</button></div>`;
 document.querySelectorAll('[data-i]').forEach(inp=>inp.oninput=()=>{dirty=true;const i=+inp.dataset.i,v=inp.value===''?null:+inp.value;$('#df'+i).textContent=v==null?'':(v-rows[i].qty>0?'+':'')+(v-rows[i].qty)});
 $('#cs').onclick=async()=>{const adj=[];document.querySelectorAll('[data-i]').forEach(inp=>{if(inp.value==='')return;const r=rows[+inp.dataset.i],d=+inp.value-r.qty;if(d!==0)adj.push({r,d})});
-if(!adj.length){dirty=false;return toast('No differences to save')}
+if(!adj.length){dirty=false;return toast('Perfect match! No differences 🎯')}
 if(!confirm('Correct '+adj.length+' item(s) to the counted quantity?'))return;
-try{for(const a of adj)await col.add({ts:Date.now(),date:today(),branch:branch,type:'adjust',med:a.r.med,exp:a.r.exp,cat:a.r.cat,mrp:a.r.mrp,qty:a.d,note:'Month-end count (system '+a.r.qty+')',by:ls('by')||''});dirty=false;toast('Count saved');render()}catch(err){toast('Could not save')}}}
+try{for(const a of adj)await col.add({ts:Date.now(),date:today(),branch:branch,type:'adjust',med:a.r.med,exp:a.r.exp,cat:a.r.cat,mrp:a.r.mrp,qty:a.d,note:'Month-end count (system '+a.r.qty+')',by:ls('by')||''});dirty=false;toast('Count saved 🎯');burst();render()}catch(err){toast('Could not save')}}}
 /* SUMMARY */
 function rSummary(){
 const all=stock(branch).filter(r=>r.qty>0),B=branch==='All',ST=r=>status(r.exp),sum=(a,f)=>a.reduce((s,r)=>s+f(r),0);
@@ -171,7 +241,7 @@ $('#main').innerHTML=`<div class="bar noprint"><button class="btn" id="pr" style
 <div class="card"><div class="mut">Expiring in 90 days</div><div class="big" style="color:var(--warn)">${att.filter(r=>ST(r)==='soon').length}</div></div>
 <div class="card"><div class="mut">Expired in stock</div><div class="big" style="color:var(--bad)">${att.filter(r=>ST(r)==='exp').length}</div></div></div>
 <div class="card tw">${H3}By category</h3>${cn.length?`<table><tr><th>Category</th><th class="num">Medicines</th><th class="num">Units</th><th class="num">Value at MRP</th><th class="num">Expiring</th><th class="num">Expired</th></tr>${cn.map(c=>{const a=cats[c];return`<tr><td>${esc(c)}</td><td class="num">${new Set(a.map(r=>r.med.toLowerCase())).size}</td><td class="num">${sum(a,r=>r.qty)}</td><td class="num">${rs(sum(a,r=>r.mrp*r.qty))}</td><td class="num">${a.filter(r=>ST(r)==='soon').length}</td><td class="num">${a.filter(r=>ST(r)==='exp').length}</td></tr>`}).join('')}</table>`:'<div class="mut">No stock yet.</div>'}</div>
-<div class="card tw">${H3}Needs attention (expired and expiring in 90 days)</h3>${att.length?`<table><tr><th>Medicine</th><th>Category</th><th>Expiry</th><th class="num">Qty</th><th>Status</th>${B?'<th>Branch</th>':''}</tr>${att.map(r=>`<tr><td>${esc(r.med)}</td><td>${esc(r.cat)}</td><td>${esc(r.exp)}</td><td class="num">${r.qty}</td><td>${badge(r)}</td>${B?`<td>${esc(r.branch)}</td>`:''}</tr>`).join('')}</table>`:'<div class="mut">Nothing expiring soon.</div>'}</div>
+<div class="card tw">${H3}Needs attention (expired and expiring in 90 days)</h3>${att.length?`<table><tr><th>Medicine</th><th>Category</th><th>Expiry</th><th class="num">Qty</th><th>Status</th>${B?'<th>Branch</th>':''}</tr>${att.map(r=>`<tr><td>${esc(r.med)}</td><td>${esc(r.cat)}</td><td>${esc(r.exp)}</td><td class="num">${r.qty}</td><td>${badge(r)}</td>${B?`<td>${esc(r.branch)}</td>`:''}</tr>`).join('')}</table>`:'<div class="mut">Nothing expiring soon. 🎉</div>'}</div>
 <div class="card tw">${H3}Most sold this month (top 10)</h3>${top.length?`<table><tr><th>Medicine</th><th>Category</th><th class="num">Qty sold</th><th class="num">Value at MRP</th></tr>${top.map(r=>`<tr><td>${esc(r.med)}</td><td>${esc(r.cat)}</td><td class="num">${r.qty}</td><td class="num">${r.val?rs(r.val):''}</td></tr>`).join('')}</table>`:'<div class="mut">No sales entered this month.</div>'}</div>
 <div class="card tw">${H3}Full stock list by category</h3>${cn.length?`<table><tr><th>Medicine</th><th>Expiry</th><th class="num">Qty</th><th class="num">MRP / unit</th><th>Status</th>${B?'<th>Branch</th>':''}</tr>${cn.map(c=>`<tr><td colspan="${B?6:5}" style="font-weight:700;background:var(--bg)">${esc(c)}</td></tr>`+cats[c].slice().sort((a,b)=>a.med.localeCompare(b.med)||a.exp.localeCompare(b.exp)).map(r=>`<tr><td>${esc(r.med)}</td><td>${esc(r.exp)}</td><td class="num">${r.qty}</td><td class="num">${r.mrp?rs(r.mrp):''}</td><td>${badge(r)}</td>${B?`<td>${esc(r.branch)}</td>`:''}</tr>`).join('')).join('')}</table>`:'<div class="mut">No stock yet.</div>'}</div>`;
 $('#ao').onchange=e=>{asOn=(e.target.value&&e.target.value<today())?e.target.value:null;rSummary()};$('#pr').onclick=()=>{try{window.print()}catch(e){toast('Press Ctrl+P to print')}}}
@@ -184,7 +254,7 @@ async function load(){let all=[],from=0;for(;;){const{data,error}=await sb.from(
 moves=all.map(d=>Object.assign({},d,{by:d.entered_by||'',qty:+d.qty,mrp:+d.mrp||0}));onData()}
 async function enter(se){clearInterval(timer);$('#login').hidden=!!se;$('#app').hidden=!se;$('#hd').hidden=!se;if(!se)return;
 $('#who').textContent='Signed in: '+se.user.email;if(!ls('by'))ls('by',se.user.email.split('@')[0]);
-nav();render();$('#msg').style.display='';$('#msg').textContent='Loading...';
+nav();render();hero();$('#msg').style.display='';$('#msg').textContent='Loading...';
 try{await load()}catch(e){$('#msg').textContent='Could not load data: '+(e.message||e)}
 timer=setInterval(()=>{load().catch(()=>{})},30000)}
 async function boot(){
@@ -192,7 +262,7 @@ if(SUPABASE_URL.startsWith('PASTE')||!window.supabase){$('#login').hidden=false;
 sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const{data}=await sb.auth.getSession();await enter(data.session);
 sb.auth.onAuthStateChange((ev,se)=>{if(ev==='SIGNED_OUT')enter(null)})}
-async function login(){if(!sb)return;$('#le').textContent='';const{data,error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error)return $('#le').textContent='Wrong email or password.';$('#pw').value='';enter(data.session)}
+async function login(){if(!sb)return;$('#le').textContent='';const{data,error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error)return $('#le').textContent='Wrong email or password.';$('#pw').value='';heroAnim=false;enter(data.session)}
 $('#li').onclick=login;$('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
 $('#lo').onclick=async()=>{await sb.auth.signOut();moves=[]};
 boot();
