@@ -60,6 +60,11 @@ tr:hover td{background:rgba(69,176,220,.07)}
 #toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--pri);color:var(--priTx);padding:9px 16px;border-radius:10px;opacity:0;transition:.2s;pointer-events:none;z-index:100;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .cf{position:fixed;bottom:60px;width:8px;height:12px;border-radius:2px;z-index:99;pointer-events:none;animation:cf 1s ease-out forwards}
 @keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.mrc{border:1px solid var(--ln);border-radius:10px;padding:10px;margin:8px 0}
+.qa2{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.qa2 a{color:var(--pri);font-weight:600;text-decoration:none}.qa2 a:hover{text-decoration:underline}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;overflow:auto;padding:14px}
+.ov>.card{max-width:680px;margin:20px auto;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 /* footer */
 .ft{margin-top:22px;padding-top:14px;border-top:3px solid var(--acc)}
 .ft h3{margin:0 0 8px;font-size:15px;color:var(--wm)}
@@ -102,8 +107,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
-let asOn=null,moves=[],catF='All',tab='entry',branch=ls('branch')||'All',filt='all',q='',month=today().slice(0,7),logDate=today(),dirty=false;
-const TABS=[['entry','📝 Entry'],['stock','📦 Stock & Expiry'],['sales','📈 Sales Report'],['count','🧮 Month-end Count'],['summary','🖨️ Summary / Print']];
+let asOn=null,moves=[],mrs=[],mrErr='',mrEdit=null,grp=ls('grp')!=='0',catF='All',tab='entry',branch=ls('branch')||'All',filt='all',q='',month=today().slice(0,7),logDate=today(),dirty=false;
+const TABS=[['entry','📝 Entry'],['stock','📦 Stock & Expiry'],['sales','📈 Sales Report'],['count','🧮 Month-end Count'],['mr','📞 MR Contacts'],['summary','🖨️ Summary / Print']];
 const BR=['Delhi','Gurugram','All'];
 const CATS=['Lubricants / Artificial tears','Lubricant gels','Steroid eye drops','Antibiotic eye drops','Antibiotic + steroid combination','NSAID eye drops','Antiallergic / Mast cell stabilisers','Anti-glaucoma drops','Mydriatics / Cycloplegics','Antiviral','Antifungal','Eye ointments','Local anaesthetics','Diagnostic (dyes, etc.)','Oral medicines / Supplements','Injections','Other'];
 const rs=n=>'Rs. '+(Math.round(n*100)/100).toLocaleString('en-IN');
@@ -121,7 +126,7 @@ function days(exp){const[y,m]=exp.split('-').map(Number);return Math.ceil((new D
 function status(exp){const d=days(exp);return d<0?'exp':d<=90?'soon':'ok'}
 const SL={ok:'OK',soon:'Expiring soon',exp:'Expired'};
 function stock(br){const m={};for(const x of moves){if(br!=='All'&&x.branch!==br)continue;if(asOn&&x.date>asOn)continue;const k=[x.branch,x.med.toLowerCase(),x.exp].join('|');
-const r=m[k]||(m[k]={branch:x.branch,med:x.med,exp:x.exp,cat:x.cat||'Uncategorised',mrp:0,qty:0});if(x.type==='in'){if(x.cat)r.cat=x.cat;r.mrp=+x.mrp||0}
+const r=m[k]||(m[k]={branch:x.branch,med:x.med,exp:x.exp,cat:x.cat||'Uncategorised',mrp:0,qty:0,mfr:'',comp:''});if(x.type==='in'){if(x.cat)r.cat=x.cat;r.mrp=+x.mrp||0;if(x.manufacturer)r.mfr=x.manufacturer;if(x.composition)r.comp=x.composition}
 r.qty+=x.type==='in'?x.qty:x.type==='adjust'?x.qty:-x.qty}
 return Object.values(m).sort((a,b)=>a.exp.localeCompare(b.exp)||a.med.localeCompare(b.med))}
 /* HERO / WELCOME */
@@ -147,8 +152,8 @@ $('#tabs').innerHTML=TABS.map(t=>`<button class="tab ${t[0]===tab?'on':''}" data
 document.addEventListener('click',e=>{const b=e.target.closest('[data-b]'),t=e.target.closest('[data-t]');
 if(b){branch=b.dataset.b;ls('branch',branch);dirty=false;nav();render();hero()}
 if(t){tab=t.dataset.t;dirty=false;if(tab==='entry'||tab==='count')asOn=null;nav();render()}});
-function render(){nav();({entry:rEntry,stock:rStock,sales:rSales,count:rCount,summary:rSummary})[tab]()}
-function onData(){$('#msg').style.display='none';$('#lu').textContent='Last entry saved: '+lastEntry();hero();const f=document.activeElement.id;if(tab==='entry')refreshEntry();else if(f!=='sq'&&f!=='ao'&&!(dirty&&tab==='count'))render()}
+function render(){nav();({entry:rEntry,stock:rStock,sales:rSales,count:rCount,mr:rMR,summary:rSummary})[tab]()}
+function onData(){$('#msg').style.display='none';$('#lu').textContent='Last entry saved: '+lastEntry();hero();const f=document.activeElement.id;if(tab==='entry')refreshEntry();else if(tab==='mr')refreshMR();else if(f!=='sq'&&f!=='ao'&&!(dirty&&tab==='count'))render()}
 /* ENTRY */
 function rEntry(){
 const fb=branch!=='All'?branch:(ls('fb')||'Delhi');
@@ -159,44 +164,46 @@ $('#main').innerHTML=`<div class="card"><div class="seg" id="ty">
 <div class="g"><div><label>Entry date (stock is counted from this date)</label><input type="date" id="dt" value="${today()}"></div>
 <div><label>Branch</label><select id="fb"><option${fb==='Delhi'?' selected':''}>Delhi</option><option${fb==='Gurugram'?' selected':''}>Gurugram</option></select></div></div>
 <div id="inF" class="g"><div><label>Medicine name</label><input id="med" list="dl" autocomplete="off"><datalist id="dl"></datalist></div>
-<div><label>Category</label><select id="ct">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></div><div><label>Expiry (month/year)</label><input type="month" id="ex"></div><div><label>MRP / selling price per unit (Rs.)</label><input type="number" id="mr" min="0" step="0.01" inputmode="decimal"></div></div>
+<div><label>Category</label><select id="ct">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></div><div><label>Expiry (month/year)</label><input type="month" id="ex"></div><div><label>MRP / selling price per unit (Rs.)</label><input type="number" id="mr" min="0" step="0.01" inputmode="decimal"></div><div><label>Brand / manufacturer</label><input id="mf" list="mfl" autocomplete="off" placeholder="e.g. Allergan, Sun Pharma"><datalist id="mfl"></datalist></div><div style="grid-column:1/-1"><label>Composition (salt / active ingredient)</label><input id="cp" placeholder="e.g. Carboxymethylcellulose 0.5%"><div style="margin-top:6px"><button type="button" class="sm" style="color:var(--pri)" id="ai1">✨ Auto-fill brand &amp; composition</button></div><div class="mut" id="aih1"></div></div></div>
 <div id="outF" hidden><label>Pick medicine (earliest expiry first)</label><select id="pk"></select></div>
 <div class="g"><div><label>Quantity</label><input type="number" id="qt" min="1" inputmode="numeric"></div>
 <div><label>Bill no. / note (optional)</label><input id="nt"></div><div><label>Entered by</label><input id="by" value="${esc(ls('by')||'')}"></div></div>
 <button class="btn" id="sv">Save entry</button></div>
 <div class="card"><div class="g"><div><label>Entries for date</label><input type="date" id="ld" value="${logDate}"></div></div><div class="tw" id="log"></div></div>`;
-$('#ty').onchange=sync;$('#fb').onchange=()=>{ls('fb',$('#fb').value);refreshEntry()};$('#ld').onchange=e=>{logDate=e.target.value;refreshEntry()};$('#sv').onclick=save;$('#med').onchange=()=>{const r=stock('All').find(r=>r.med.toLowerCase()===$('#med').value.trim().toLowerCase());if(r){$('#ct').value=r.cat;if(r.mrp)$('#mr').value=r.mrp}};sync();refreshEntry()}
+$('#ty').onchange=sync;$('#fb').onchange=()=>{ls('fb',$('#fb').value);refreshEntry()};$('#ld').onchange=e=>{logDate=e.target.value;refreshEntry()};$('#sv').onclick=save;$('#ai1').onclick=()=>aiFill('#med','#mf','#cp','#aih1','#ai1');$('#med').onchange=()=>{const r=stock('All').find(r=>r.med.toLowerCase()===$('#med').value.trim().toLowerCase());if(r){$('#ct').value=r.cat;if(r.mrp)$('#mr').value=r.mrp;if(r.mfr)$('#mf').value=r.mfr;if(r.comp)$('#cp').value=r.comp}};sync();refreshEntry()}
 const tyv=()=>document.querySelector('input[name=ty]:checked').value;
 function sync(){const i=tyv()==='in';$('#inF').hidden=!i;$('#outF').hidden=i;refreshEntry()}
 function refreshEntry(){if(!$('#pk'))return;
 $('#dl').innerHTML=[...new Set(moves.map(x=>x.med))].sort().map(m=>`<option value="${esc(m)}">`).join('');
+$('#mfl').innerHTML=[...new Set(moves.map(x=>x.manufacturer).filter(Boolean))].sort().map(m=>`<option value="${esc(m)}">`).join('');
 const b=$('#fb').value,cur=$('#pk').value,rows=stock(b).filter(r=>r.qty>0);
 $('#pk').innerHTML=rows.length?rows.map(r=>`<option value="${esc([r.med,r.exp].join('|'))}">${esc(r.med)} | exp ${esc(r.exp)} | left ${r.qty}${status(r.exp)==='exp'?' | EXPIRED':''}</option>`).join(''):'<option value="">No stock in this branch yet</option>';
 if(cur)$('#pk').value=cur;
 const L=moves.filter(x=>x.date===logDate).sort((a,b)=>b.ts-a.ts);
-$('#log').innerHTML=L.length?`<table><tr><th>Branch</th><th>Type</th><th>Medicine</th><th>Category</th><th>Expiry</th><th class="num">Qty</th><th>By</th><th></th></tr>${L.map(x=>`<tr><td>${esc(x.branch)}</td><td>${esc({in:'IN',out:'OUT',writeoff:'WRITE-OFF',adjust:'COUNT ADJ'}[x.type])}</td><td>${esc(x.med)}</td><td>${esc(x.cat||'')}</td><td>${esc(x.exp)}</td><td class="num">${x.qty}</td><td>${esc(x.by||'')}</td><td><button class="sm" data-del="${x.id}">Delete</button></td></tr>`).join('')}</table>`:'<div class="mut">No entries on this date yet. Ready when you are! 🚀</div>'}
+$('#log').innerHTML=L.length?`<table><tr><th>Branch</th><th>Type</th><th>Medicine</th><th>Category</th><th>Expiry</th><th class="num">Qty</th><th>By</th><th></th></tr>${L.map(x=>`<tr><td>${esc(x.branch)}</td><td>${esc({in:'IN',out:'OUT',writeoff:'WRITE-OFF',adjust:'COUNT ADJ'}[x.type])}</td><td>${esc(x.med)}</td><td>${esc(x.cat||'')}</td><td>${esc(x.exp)}</td><td class="num">${x.qty}</td><td>${esc(x.by||'')}</td><td style="white-space:nowrap"><button class="sm" style="color:var(--tx)" data-ed="${x.id}">Edit</button> <button class="sm" data-del="${x.id}">Delete</button></td></tr>`).join('')}</table>`:'<div class="mut">No entries on this date yet. Ready when you are! 🚀</div>'}
 document.addEventListener('click',async e=>{const d=e.target.closest('[data-del]');if(!d||!col)return;if(!confirm('Delete this entry? Stock will change accordingly.'))return;try{await col.doc(d.dataset.del).delete();toast('Deleted')}catch(err){toast('Could not delete')}});
-async function save(){const t=tyv(),b=$('#fb').value,qty=parseInt($('#qt').value,10);let med,exp,cat='Uncategorised',mrp=0;
+async function save(){const t=tyv(),b=$('#fb').value,qty=parseInt($('#qt').value,10);let med,exp,cat='Uncategorised',mrp=0,mfr='',comp='';
 if(!(qty>0))return toast('Enter a quantity');
-if(t==='in'){med=$('#med').value.trim();exp=$('#ex').value;cat=$('#ct').value;mrp=+$('#mr').value||0;if(!med||!exp)return toast('Fill medicine name and expiry')}
+if(t==='in'){med=$('#med').value.trim();exp=$('#ex').value;cat=$('#ct').value;mrp=+$('#mr').value||0;mfr=$('#mf').value.trim();comp=$('#cp').value.trim();if(!med||!exp)return toast('Fill medicine name and expiry')}
 else{const v=$('#pk').value;if(!v)return toast('No stock to pick');[med,exp]=v.split('|');
 const r=stock(b).find(r=>r.med===med&&r.exp===exp);if(r){cat=r.cat;mrp=r.mrp}
 if(t==='out'&&status(exp)==='exp')return alert('This batch is expired. Use Write-off instead.');
 if(r&&qty>r.qty&&!confirm('Quantity is more than stock left ('+r.qty+'). Save anyway?'))return}
 ls('by',$('#by').value);
-try{await col.add({ts:Date.now(),date:$('#dt').value||today(),branch:b,type:t,med,exp,cat,mrp,qty,note:$('#nt').value.trim(),by:$('#by').value.trim()});$('#qt').value='';$('#nt').value='';toast(cheer());burst()}catch(err){toast('Could not save. Check the internet and try again.')}}
+try{const rec={ts:Date.now(),date:$('#dt').value||today(),branch:b,type:t,med,exp,cat,mrp,qty,note:$('#nt').value.trim(),by:$('#by').value.trim()};if(mfr)rec.manufacturer=mfr;if(comp)rec.composition=comp;await col.add(rec);$('#qt').value='';$('#nt').value='';toast(cheer());burst()}catch(err){toast('Could not save. Check the internet and try again.')}}
 /* STOCK */
 function rStock(){const all=stock(branch).filter(r=>r.qty>0);
 const ex=all.filter(r=>status(r.exp)==='exp'),so=all.filter(r=>status(r.exp)==='soon');
 let rows=all.filter(r=>filt==='all'||(filt==='ok'?status(r.exp)==='ok':filt==='soon'?status(r.exp)==='soon':status(r.exp)==='exp'));
 if(catF!=='All')rows=rows.filter(r=>r.cat===catF);
-if(q)rows=rows.filter(r=>r.med.toLowerCase().includes(q.toLowerCase()));
+if(q)rows=rows.filter(r=>[r.med,r.mfr,r.comp].join(' ').toLowerCase().includes(q.toLowerCase()));
 const F=[['all','All'],['ok','Non-expired'],['soon','Expiring in 90 days'],['exp','Expired']];
+const grouped=grp&&catF==='All';if(grouped)rows=rows.slice().sort((a,b)=>a.cat.localeCompare(b.cat)||a.med.localeCompare(b.med)||a.exp.localeCompare(b.exp));let lastC=null;
 $('#main').innerHTML=`<div class="g"><div><label>Stock as on date</label><input type="date" id="ao" value="${AS()}" max="${today()}"></div></div><div class="mut" style="margin:6px 0">Stock as on <b>${fmt(AS())}</b> | Last entry saved: ${esc(lastEntry())}</div><div class="cards"><div class="card"><div class="mut">Batches in stock</div><div class="big">${all.length}</div></div><div class="card"><div class="mut">Expiring in 90 days</div><div class="big" style="color:var(--warn)">${so.length}</div></div><div class="card"><div class="mut">Expired, still in stock</div><div class="big" style="color:var(--bad)">${ex.length}</div></div><div class="card"><div class="mut">Stock value at MRP</div><div class="big">${rs(all.reduce((s,r)=>s+r.mrp*r.qty,0))}</div></div></div>
-<div class="bar">${F.map(f=>`<button class="chip ${filt===f[0]?'on':''}" data-f="${f[0]}">${f[1]}</button>`).join('')}</div>
+<div class="bar">${F.map(f=>`<button class="chip ${filt===f[0]?'on':''}" data-f="${f[0]}">${f[1]}</button>`).join('')}<button class="chip ${grp?'on':''}" data-grp="1">🗂️ Group by category</button><button class="chip" data-bulk="1">✨ Fill missing compositions</button></div>
 <select id="cf" style="margin-bottom:8px">${['All',...CATS,'Uncategorised'].map(c=>`<option${c===catF?' selected':''}>${esc(c)}</option>`).join('')}</select>
-<input id="sq" placeholder="Search medicine" value="${esc(q)}">
-<div class="card tw">${rows.length?`<table><tr><th>Medicine</th><th>Category</th><th>Expiry</th><th class="num">In stock</th><th class="num">MRP</th><th class="num">Value at MRP</th><th>Status</th>${branch==='All'?'<th>Branch</th>':''}<th></th></tr>${rows.map(r=>{const s=status(r.exp);return`<tr><td>${esc(r.med)}</td><td>${esc(r.cat)}</td><td>${esc(r.exp)}</td><td class="num">${r.qty}</td><td class="num">${r.mrp?rs(r.mrp):''}</td><td class="num">${r.mrp?rs(r.mrp*r.qty):''}</td><td><span class="badge ${s}">${SL[s]}</span></td>${branch==='All'?`<td>${esc(r.branch)}</td>`:''}<td>${s==='exp'&&!asOn?`<button class="sm" data-wo="${esc([r.branch,r.med,r.exp,r.qty].join('|'))}">Write off</button>`:''}</td></tr>`}).join('')}</table>`:'<div class="mut">Nothing to show here. Add stock in the Entry tab. 🌱</div>'}</div>`;
+<input id="sq" placeholder="Search medicine, brand or composition" value="${esc(q)}">
+<div class="card tw">${rows.length?`<table><tr><th>Medicine</th><th>Brand / Manufacturer</th><th>Composition</th><th>Category</th><th>Expiry</th><th class="num">In stock</th><th class="num">MRP</th><th class="num">Value at MRP</th><th>Status</th>${branch==='All'?'<th>Branch</th>':''}<th></th></tr>${rows.map(r=>{const s=status(r.exp);const hd=(grouped&&r.cat!==lastC)?(lastC=r.cat,`<tr><td colspan="${branch==='All'?11:10}" style="font-weight:700;background:var(--bg)">${esc(r.cat)}</td></tr>`):'';return hd+`<tr><td>${esc(r.med)}</td><td>${esc(r.mfr||'')}</td><td style="white-space:normal;min-width:170px">${esc(r.comp||'')}</td><td>${esc(r.cat)}</td><td>${esc(r.exp)}</td><td class="num">${r.qty}</td><td class="num">${r.mrp?rs(r.mrp):''}</td><td class="num">${r.mrp?rs(r.mrp*r.qty):''}</td><td><span class="badge ${s}">${SL[s]}</span></td>${branch==='All'?`<td>${esc(r.branch)}</td>`:''}<td style="white-space:nowrap">${!asOn?`<button class="sm" style="color:var(--tx)" data-em="${esc([r.branch,r.med,r.exp].join('|'))}">Edit</button> `:''}${s==='exp'&&!asOn?`<button class="sm" data-wo="${esc([r.branch,r.med,r.exp,r.qty].join('|'))}">Write off</button>`:''}</td></tr>`}).join('')}</table>`:'<div class="mut">Nothing to show here. Add stock in the Entry tab. 🌱</div>'}</div>`;
 $('#ao').onchange=e=>{asOn=(e.target.value&&e.target.value<today())?e.target.value:null;rStock()};$('#cf').onchange=e=>{catF=e.target.value;rStock()};$('#sq').oninput=e=>{q=e.target.value;rStock();const s=$('#sq');s.focus();s.setSelectionRange(q.length,q.length)}}
 document.addEventListener('click',async e=>{const f=e.target.closest('[data-f]'),w=e.target.closest('[data-wo]');
 if(f){filt=f.dataset.f;rStock()}
@@ -221,6 +228,97 @@ $('#cs').onclick=async()=>{const adj=[];document.querySelectorAll('[data-i]').fo
 if(!adj.length){dirty=false;return toast('Perfect match! No differences 🎯')}
 if(!confirm('Correct '+adj.length+' item(s) to the counted quantity?'))return;
 try{for(const a of adj)await col.add({ts:Date.now(),date:today(),branch:branch,type:'adjust',med:a.r.med,exp:a.r.exp,cat:a.r.cat,mrp:a.r.mrp,qty:a.d,note:'Month-end count (system '+a.r.qty+')',by:ls('by')||''});dirty=false;toast('Count saved 🎯');burst();render()}catch(err){toast('Could not save')}}}
+/* MR CONTACTS */
+const digits=s=>String(s||'').replace(/\D/g,'');
+function telNo(p){let d=digits(p);if(d.length===11&&d[0]==='0')d=d.slice(1);if(d.length===10)d='91'+d;return d}
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
+function rMR(){mrEdit=null;
+$('#main').innerHTML=`<div class="card"><h3 style="margin:0 0 4px" id="mrh">Add a medical representative (MR)</h3><div class="mut">Keep supplier contacts here so anyone on the team can place a reorder quickly.</div>
+<div class="g"><div><label>MR name</label><input id="mn"></div><div><label>Company / manufacturer</label><input id="mc" list="mfl2" autocomplete="off"><datalist id="mfl2"></datalist></div><div><label>Phone</label><input id="mp" type="tel" inputmode="tel"></div><div><label>Email (optional)</label><input id="me" type="email"></div><div><label>Branch</label><select id="mbr"><option>Both</option><option>Delhi</option><option>Gurugram</option></select></div></div>
+<label>Medicines / products they supply</label><input id="mm" placeholder="e.g. Refresh Tears, Moxifloxacin drops">
+<label>Notes (visiting day, distributor, terms)</label><input id="mnote">
+<button class="btn" id="msv">Save contact</button> <button class="btn" id="mcx" hidden style="background:var(--mut)">Cancel edit</button></div>
+<div class="card"><input id="mq" placeholder="Search by MR, company or medicine"><div id="mrl" style="margin-top:8px"></div></div>`;
+$('#msv').onclick=saveMR;$('#mcx').onclick=()=>rMR();$('#mq').oninput=refreshMR;refreshMR()}
+function refreshMR(){const L=$('#mrl');if(!L)return;
+const d=$('#mfl2');if(d)d.innerHTML=[...new Set([...moves.map(x=>x.manufacturer),...mrs.map(x=>x.company)].filter(Boolean))].sort().map(m=>`<option value="${esc(m)}">`).join('');
+if(mrErr){L.innerHTML='<div style="color:var(--bad)">Could not load contacts: '+esc(mrErr)+'. Run the SQL setup for the mr_contacts table first.</div>';return}
+const s=($('#mq')?$('#mq').value:'').toLowerCase();
+const rows=mrs.filter(r=>(branch==='All'||!r.branch||r.branch==='Both'||r.branch===branch)&&(!s||[r.name,r.company,r.medicines,r.notes].join(' ').toLowerCase().includes(s)));
+L.innerHTML=rows.length?rows.map(r=>{const n=telNo(r.phone);return `<div class="mrc"><div><b>${esc(r.name)}</b> <span class="mut">${esc(r.company||'')}</span>${r.branch&&r.branch!=='Both'?` <span class="badge ok">${esc(r.branch)}</span>`:''}</div>${r.medicines?`<div class="mut">💊 ${esc(r.medicines)}</div>`:''}${r.notes?`<div class="mut">📝 ${esc(r.notes)}</div>`:''}<div class="qa2">${n?`<a href="tel:+${n}">📞 ${esc(r.phone)}</a><a target="_blank" rel="noopener" href="https://wa.me/${n}">💬 WhatsApp</a>`:''}${r.email?`<a href="mailto:${esc(r.email)}">✉️ Email</a>`:''}<button class="sm" style="color:var(--tx)" data-mre="${r.id}">Edit</button><button class="sm" data-mrd="${r.id}">Delete</button></div></div>`}).join(''):'<div class="mut">No contacts to show. Add your first MR above. 📇</div>'}
+async function saveMR(){const name=$('#mn').value.trim();if(!name)return toast('Enter the MR name');
+const rec={name,company:$('#mc').value.trim(),phone:$('#mp').value.trim(),email:$('#me').value.trim(),branch:$('#mbr').value,medicines:$('#mm').value.trim(),notes:$('#mnote').value.trim()};
+try{const{error}=mrEdit?await sb.from('mr_contacts').update(rec).eq('id',mrEdit):await sb.from('mr_contacts').insert(rec);if(error)throw error;toast('Contact saved 📇');burst();await load();rMR()}catch(e){toast('Could not save contact: '+(e.message||'check setup'))}}
+document.addEventListener('click',async e=>{const ed=e.target.closest('[data-mre]'),dl=e.target.closest('[data-mrd]');
+if(ed){const r=mrs.find(x=>String(x.id)===ed.dataset.mre);if(!r)return;mrEdit=r.id;$('#mn').value=r.name||'';$('#mc').value=r.company||'';$('#mp').value=r.phone||'';$('#me').value=r.email||'';$('#mbr').value=r.branch||'Both';$('#mm').value=r.medicines||'';$('#mnote').value=r.notes||'';$('#mrh').textContent='Edit contact';$('#mcx').hidden=false;window.scrollTo({top:0,behavior:'smooth'})}
+if(dl){if(!confirm('Delete this contact?'))return;try{const{error}=await sb.from('mr_contacts').delete().eq('id',dl.dataset.mrd);if(error)throw error;toast('Deleted');await load()}catch(err){toast('Could not delete')}}});
+/* MODAL, EDIT, AI LOOKUP */
+function closeM(){const o=$('#ov');if(o)o.remove()}
+function openM(html){closeM();const o=document.createElement('div');o.className='ov';o.id='ov';o.innerHTML='<div class="card">'+html+'</div>';o.addEventListener('mousedown',e=>{if(e.target===o)closeM()});document.body.appendChild(o)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+const catOpts=sel=>{const L=(!sel||CATS.includes(sel))?CATS:[sel,...CATS];return L.map(c=>`<option${c===sel?' selected':''}>${esc(c)}</option>`).join('')};
+async function aiLookup(name,brand){const{data,error}=await sb.functions.invoke('med-info',{body:{name,brand}});
+if(error){let m=error.message||'failed';try{const b=await error.context.json();if(b&&b.error)m=b.error}catch(e){}throw new Error(m)}
+if(data&&data.error)throw new Error(data.error);return data}
+async function aiFill(medSel,mfSel,cpSel,hintSel,btnSel){const name=$(medSel).value.trim();if(!name)return toast('Type the medicine or brand name first');
+const btn=$(btnSel),h=$(hintSel);btn.disabled=true;btn.textContent='Looking it up...';h.textContent='';
+try{const r=await aiLookup(name,$(mfSel).value.trim());
+if(!r||!r.composition){h.textContent='Could not find a reliable composition'+(r&&r.note?' ('+r.note+')':'')+'. Please type it from the pack.';return}
+$(cpSel).value=r.composition;if(r.manufacturer&&!$(mfSel).value.trim())$(mfSel).value=r.manufacturer;
+h.innerHTML='✨ AI suggestion ('+esc(r.confidence||'unverified')+' confidence). <b>Check it against the pack or strip before saving.</b>'+(safeUrl(r.source_url)?' <a href="'+esc(r.source_url)+'" target="_blank" rel="noopener">Source</a>':'')}
+catch(e){h.textContent='AI lookup not available: '+(e.message||e)}
+finally{btn.disabled=false;btn.textContent='✨ Auto-fill brand & composition'}}
+function openEditMove(id){const m=moves.find(x=>String(x.id)===String(id));if(!m)return;const isIn=m.type==='in';
+openM(`<h3 style="margin:0 0 4px">Edit entry <span class="badge ok">${esc({in:'IN',out:'OUT',writeoff:'WRITE-OFF',adjust:'COUNT ADJ'}[m.type]||m.type)}</span></h3><div class="mut">Fixes this one entry; stock updates automatically. Medicine name, expiry and branch must match the batch exactly, otherwise stock will show as negative.</div>
+<div class="g"><div><label>Date</label><input type="date" id="e_dt" value="${esc(m.date)}"></div><div><label>Branch</label><select id="e_br"><option${m.branch==='Delhi'?' selected':''}>Delhi</option><option${m.branch==='Gurugram'?' selected':''}>Gurugram</option></select></div><div><label>Medicine name</label><input id="e_med" value="${esc(m.med)}"></div><div><label>Expiry (month/year)</label><input type="month" id="e_ex" value="${esc(m.exp)}"></div><div><label>Quantity${m.type==='adjust'?' (+/- adjustment)':''}</label><input type="number" id="e_qt" value="${m.qty}"></div><div><label>Category</label><select id="e_ct">${catOpts(m.cat||'Uncategorised')}</select></div><div><label>MRP per unit (Rs.)</label><input type="number" id="e_mr" min="0" step="0.01" value="${m.mrp||''}"></div>
+${isIn?`<div><label>Brand / manufacturer</label><input id="e_mf" value="${esc(m.manufacturer||'')}"></div><div style="grid-column:1/-1"><label>Composition</label><input id="e_cp" value="${esc(m.composition||'')}"><div style="margin-top:6px"><button type="button" class="sm" style="color:var(--pri)" id="e_ai">✨ Auto-fill brand &amp; composition</button></div><div class="mut" id="e_aih"></div></div>`:''}
+<div style="grid-column:1/-1"><label>Note</label><input id="e_nt" value="${esc(m.note||'')}"></div></div>
+<div style="display:flex;gap:8px;margin-top:6px"><button class="btn" id="e_sv">Save changes</button><button class="btn" id="e_cx" style="background:var(--mut)">Cancel</button></div>`);
+$('#e_cx').onclick=closeM;if(isIn)$('#e_ai').onclick=()=>aiFill('#e_med','#e_mf','#e_cp','#e_aih','#e_ai');
+$('#e_sv').onclick=async()=>{const qty=parseInt($('#e_qt').value,10),med=$('#e_med').value.trim(),exp=$('#e_ex').value,date=$('#e_dt').value;
+if(!med||!exp||!date)return toast('Date, medicine and expiry are needed');
+if(isNaN(qty)||qty===0||(m.type!=='adjust'&&qty<0))return toast('Enter a valid quantity');
+const rec={date,branch:$('#e_br').value,med,exp,qty,cat:$('#e_ct').value,mrp:+$('#e_mr').value||0,note:$('#e_nt').value.trim()};
+if(isIn){rec.manufacturer=$('#e_mf').value.trim()||null;rec.composition=$('#e_cp').value.trim()||null}
+try{const{error}=await sb.from('moves').update(rec).eq('id',m.id);if(error)throw error;closeM();toast('Entry updated ✅');await load()}catch(err){toast('Could not update: '+(err.message||err))}}}
+function openEditMed(key){const[b,med,exp]=key.split('|');const r=stock('All').find(x=>x.branch===b&&x.med===med&&x.exp===exp)||{};
+openM(`<h3 style="margin:0 0 4px">Edit medicine details</h3><div class="mut">Name, brand, composition and category change for <b>every batch in both branches</b> of this medicine (renaming to an existing name merges the two). MRP changes only this batch: <b>${esc(b)}, exp ${esc(exp)}</b>.</div>
+<div class="g"><div style="grid-column:1/-1"><label>Medicine name</label><input id="m_med" value="${esc(med)}"></div><div><label>Brand / manufacturer</label><input id="m_mf" value="${esc(r.mfr||'')}"></div><div><label>Category</label><select id="m_ct">${catOpts(r.cat||'Uncategorised')}</select></div><div style="grid-column:1/-1"><label>Composition</label><input id="m_cp" value="${esc(r.comp||'')}"><div style="margin-top:6px"><button type="button" class="sm" style="color:var(--pri)" id="m_ai">✨ Auto-fill brand &amp; composition</button></div><div class="mut" id="m_aih"></div></div><div><label>MRP per unit, this batch (Rs.)</label><input type="number" id="m_mr" min="0" step="0.01" value="${r.mrp||''}"></div></div>
+<div style="display:flex;gap:8px;margin-top:6px"><button class="btn" id="m_sv">Save changes</button><button class="btn" id="m_cx" style="background:var(--mut)">Cancel</button></div>`);
+$('#m_cx').onclick=closeM;$('#m_ai').onclick=()=>aiFill('#m_med','#m_mf','#m_cp','#m_aih','#m_ai');
+$('#m_sv').onclick=async()=>{const nn=$('#m_med').value.trim();if(!nn)return toast('Medicine name is needed');
+const vs=[...new Set(moves.filter(x=>x.med.toLowerCase()===med.toLowerCase()).map(x=>x.med))],mrp=+$('#m_mr').value||0;
+try{if(mrp!==(r.mrp||0))for(const v of vs){const{error}=await sb.from('moves').update({mrp}).eq('type','in').eq('branch',b).eq('med',v).eq('exp',exp);if(error)throw error}
+for(const v of vs){const{error}=await sb.from('moves').update({med:nn,manufacturer:$('#m_mf').value.trim()||null,composition:$('#m_cp').value.trim()||null,cat:$('#m_ct').value}).eq('med',v);if(error)throw error}
+closeM();toast('Medicine updated ✅');await load()}catch(err){toast('Could not update: '+(err.message||err))}}}
+/* BULK FILL FOR EXISTING MEDICINES */
+let bulk=null;
+function openBulk(){const nm=new Map();for(const x of moves){const k=x.med.toLowerCase(),o=nm.get(k)||{name:x.med,has:false};if(x.composition)o.has=true;nm.set(k,o)}
+const todo=[...nm.values()].filter(o=>!o.has).map(o=>o.name).sort((a,b)=>a.localeCompare(b));bulk={todo,pos:0};
+openM(`<h3 style="margin:0 0 4px">✨ Fill missing compositions</h3><div class="mut">${todo.length} medicine${todo.length===1?'':'s'} have no composition yet. AI looks each one up on the web, 20 at a time (each lookup is a paid API call). Only high-confidence results are pre-ticked. <b>Untick or fix anything that looks wrong, then apply.</b></div>
+<div class="bar"><button class="btn" id="b_go" style="margin-top:6px"${todo.length?'':' disabled'}>Look up next 20</button><button class="btn" id="b_ap" style="margin-top:6px" disabled>Apply ticked</button><button class="btn" id="b_cx" style="margin-top:6px;background:var(--mut)">Close</button></div><div id="b_st" class="mut"></div><div class="tw"><table id="b_tb"></table></div>`);
+$('#b_go').onclick=bulkGo;$('#b_ap').onclick=bulkApply;$('#b_cx').onclick=closeM;bulkStatus()}
+function bulkStatus(){const s=$('#b_st');if(s)s.textContent=bulk.pos+' of '+bulk.todo.length+' looked up'}
+async function bulkGo(){const go=$('#b_go');go.disabled=true;const start=bulk.pos,batch=bulk.todo.slice(start,start+20);bulk.pos+=batch.length;
+const tb=$('#b_tb');if(start===0)tb.innerHTML='<tr><th></th><th>Medicine</th><th>Brand</th><th>Composition (editable)</th><th>Confidence</th></tr>';
+tb.insertAdjacentHTML('beforeend',batch.map((n,j)=>{const i=start+j;return `<tr id="br${i}"><td><input type="checkbox" id="bk${i}" disabled style="width:auto"></td><td>${esc(n)}</td><td><input id="bm${i}" style="min-width:120px"></td><td><input id="bc${i}" style="min-width:260px" placeholder="looking up..."></td><td id="bs${i}" class="mut">...</td></tr>`}).join(''));
+let next=0;const worker=async()=>{while(next<batch.length&&$('#ov')){const j=next++,i=start+j;let r=null,err='';try{r=await aiLookup(batch[j],'')}catch(e){err=e.message||'failed'}
+if(!$('#ov'))return;const c=$('#bc'+i),k=$('#bk'+i),s=$('#bs'+i);if(!c)continue;c.placeholder='';
+if(r&&r.composition){c.value=r.composition;if(r.manufacturer)$('#bm'+i).value=r.manufacturer;k.checked=r.confidence==='high';k.disabled=false;s.innerHTML=esc(r.confidence||'?')+(safeUrl(r.source_url)?' <a href="'+esc(r.source_url)+'" target="_blank" rel="noopener">source</a>':'')}
+else{s.textContent=err?'error: '+err:'not found';k.disabled=false}}};
+await Promise.all([worker(),worker(),worker()]);
+if(!$('#ov'))return;go.textContent=bulk.pos>=bulk.todo.length?'All looked up':'Look up next 20';go.disabled=bulk.pos>=bulk.todo.length;$('#b_ap').disabled=false;bulkStatus()}
+async function bulkApply(){const items=[];bulk.todo.slice(0,bulk.pos).forEach((n,i)=>{const k=$('#bk'+i);if(k&&k.checked){const c=$('#bc'+i).value.trim();if(c)items.push({i,n,c,m:$('#bm'+i).value.trim()})}});
+if(!items.length)return toast('Tick at least one row');
+if(!confirm('Save composition for '+items.length+' medicine(s)?'))return;
+const btn=$('#b_ap');btn.disabled=true;let ok=0;
+try{for(const it of items){const vs=[...new Set(moves.filter(x=>x.med.toLowerCase()===it.n.toLowerCase()).map(x=>x.med))];
+for(const v of vs){const rec={composition:it.c};if(it.m)rec.manufacturer=it.m;const{error}=await sb.from('moves').update(rec).eq('med',v);if(error)throw error}
+ok++;const row=$('#br'+it.i);if(row)row.remove()}
+toast(ok+' medicines updated ✅');burst();await load()}catch(e){toast('Stopped after '+ok+': '+(e.message||e))}
+if($('#b_ap'))btn.disabled=false}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-ed]'),b=e.target.closest('[data-em]'),c=e.target.closest('[data-grp]'),d=e.target.closest('[data-bulk]');
+if(a)openEditMove(a.dataset.ed);if(b)openEditMed(b.dataset.em);if(c){grp=!grp;ls('grp',grp?'1':'0');rStock()}if(d)openBulk()});
 /* SUMMARY */
 function rSummary(){
 const all=stock(branch).filter(r=>r.qty>0),B=branch==='All',ST=r=>status(r.exp),sum=(a,f)=>a.reduce((s,r)=>s+f(r),0);
@@ -243,7 +341,7 @@ $('#main').innerHTML=`<div class="bar noprint"><button class="btn" id="pr" style
 <div class="card tw">${H3}By category</h3>${cn.length?`<table><tr><th>Category</th><th class="num">Medicines</th><th class="num">Units</th><th class="num">Value at MRP</th><th class="num">Expiring</th><th class="num">Expired</th></tr>${cn.map(c=>{const a=cats[c];return`<tr><td>${esc(c)}</td><td class="num">${new Set(a.map(r=>r.med.toLowerCase())).size}</td><td class="num">${sum(a,r=>r.qty)}</td><td class="num">${rs(sum(a,r=>r.mrp*r.qty))}</td><td class="num">${a.filter(r=>ST(r)==='soon').length}</td><td class="num">${a.filter(r=>ST(r)==='exp').length}</td></tr>`}).join('')}</table>`:'<div class="mut">No stock yet.</div>'}</div>
 <div class="card tw">${H3}Needs attention (expired and expiring in 90 days)</h3>${att.length?`<table><tr><th>Medicine</th><th>Category</th><th>Expiry</th><th class="num">Qty</th><th>Status</th>${B?'<th>Branch</th>':''}</tr>${att.map(r=>`<tr><td>${esc(r.med)}</td><td>${esc(r.cat)}</td><td>${esc(r.exp)}</td><td class="num">${r.qty}</td><td>${badge(r)}</td>${B?`<td>${esc(r.branch)}</td>`:''}</tr>`).join('')}</table>`:'<div class="mut">Nothing expiring soon. 🎉</div>'}</div>
 <div class="card tw">${H3}Most sold this month (top 10)</h3>${top.length?`<table><tr><th>Medicine</th><th>Category</th><th class="num">Qty sold</th><th class="num">Value at MRP</th></tr>${top.map(r=>`<tr><td>${esc(r.med)}</td><td>${esc(r.cat)}</td><td class="num">${r.qty}</td><td class="num">${r.val?rs(r.val):''}</td></tr>`).join('')}</table>`:'<div class="mut">No sales entered this month.</div>'}</div>
-<div class="card tw">${H3}Full stock list by category</h3>${cn.length?`<table><tr><th>Medicine</th><th>Expiry</th><th class="num">Qty</th><th class="num">MRP / unit</th><th>Status</th>${B?'<th>Branch</th>':''}</tr>${cn.map(c=>`<tr><td colspan="${B?6:5}" style="font-weight:700;background:var(--bg)">${esc(c)}</td></tr>`+cats[c].slice().sort((a,b)=>a.med.localeCompare(b.med)||a.exp.localeCompare(b.exp)).map(r=>`<tr><td>${esc(r.med)}</td><td>${esc(r.exp)}</td><td class="num">${r.qty}</td><td class="num">${r.mrp?rs(r.mrp):''}</td><td>${badge(r)}</td>${B?`<td>${esc(r.branch)}</td>`:''}</tr>`).join('')).join('')}</table>`:'<div class="mut">No stock yet.</div>'}</div>`;
+<div class="card tw">${H3}Full stock list by category</h3>${cn.length?`<table><tr><th>Medicine</th><th>Brand / Manufacturer</th><th>Composition</th><th>Expiry</th><th class="num">Qty</th><th class="num">MRP / unit</th><th>Status</th>${B?'<th>Branch</th>':''}</tr>${cn.map(c=>`<tr><td colspan="${B?8:7}" style="font-weight:700;background:var(--bg)">${esc(c)}</td></tr>`+cats[c].slice().sort((a,b)=>a.med.localeCompare(b.med)||a.exp.localeCompare(b.exp)).map(r=>`<tr><td>${esc(r.med)}</td><td>${esc(r.mfr||'')}</td><td style="white-space:normal">${esc(r.comp||'')}</td><td>${esc(r.exp)}</td><td class="num">${r.qty}</td><td class="num">${r.mrp?rs(r.mrp):''}</td><td>${badge(r)}</td>${B?`<td>${esc(r.branch)}</td>`:''}</tr>`).join('')).join('')}</table>`:'<div class="mut">No stock yet.</div>'}</div>`;
 $('#ao').onchange=e=>{asOn=(e.target.value&&e.target.value<today())?e.target.value:null;rSummary()};$('#pr').onclick=()=>{try{window.print()}catch(e){toast('Press Ctrl+P to print')}}}
 /* START */
 const SUPABASE_URL='https://rdohixzowswxpnhanfhe.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJkb2hpeHpvd3N3eHBuaGFuZmhlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NTY2MzMsImV4cCI6MjExMTMzMjYzM30.0h3-1lKyT5pN67D8OW_XJtW3OqIBg0lYhnE0qECP3i8';
@@ -251,7 +349,9 @@ let sb=null,timer=null;
 const col={async add(o){const{by,...r}=o;r.entered_by=by||'';const{error}=await sb.from('moves').insert(r);if(error)throw error;await load()},
 doc:id=>({async delete(){const{error}=await sb.from('moves').delete().eq('id',id);if(error)throw error;await load()}})};
 async function load(){let all=[],from=0;for(;;){const{data,error}=await sb.from('moves').select('*').order('ts',{ascending:true}).range(from,from+999);if(error)throw error;all=all.concat(data);if(data.length<1000)break;from+=1000}
-moves=all.map(d=>Object.assign({},d,{by:d.entered_by||'',qty:+d.qty,mrp:+d.mrp||0}));onData()}
+moves=all.map(d=>Object.assign({},d,{by:d.entered_by||'',qty:+d.qty,mrp:+d.mrp||0}));
+try{const{data:md,error:me}=await sb.from('mr_contacts').select('*').order('company',{ascending:true});if(me){mrErr=me.message;mrs=[]}else{mrErr='';mrs=md}}catch(e){mrErr=String(e.message||e)}
+onData()}
 async function enter(se){clearInterval(timer);$('#login').hidden=!!se;$('#app').hidden=!se;$('#hd').hidden=!se;if(!se)return;
 $('#who').textContent='Signed in: '+se.user.email;if(!ls('by'))ls('by',se.user.email.split('@')[0]);
 nav();render();hero();$('#msg').style.display='';$('#msg').textContent='Loading...';
