@@ -164,13 +164,13 @@ $('#main').innerHTML=`<div class="card"><div class="seg" id="ty">
 <div class="g"><div><label>Entry date (stock is counted from this date)</label><input type="date" id="dt" value="${today()}"></div>
 <div><label>Branch</label><select id="fb"><option${fb==='Delhi'?' selected':''}>Delhi</option><option${fb==='Gurugram'?' selected':''}>Gurugram</option></select></div></div>
 <div id="inF" class="g"><div><label>Medicine name</label><input id="med" list="dl" autocomplete="off"><datalist id="dl"></datalist></div>
-<div><label>Category</label><select id="ct">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></div><div><label>Expiry (month/year)</label><input type="month" id="ex"></div><div><label>MRP / selling price per unit (Rs.)</label><input type="number" id="mr" min="0" step="0.01" inputmode="decimal"></div><div><label>Brand / manufacturer</label><input id="mf" list="mfl" autocomplete="off" placeholder="e.g. Allergan, Sun Pharma"><datalist id="mfl"></datalist></div><div style="grid-column:1/-1"><label>Composition (salt / active ingredient)</label><input id="cp" placeholder="e.g. Carboxymethylcellulose 0.5%"><div style="margin-top:6px"><button type="button" class="sm" style="color:var(--pri)" id="ai1">✨ Auto-fill brand &amp; composition</button></div><div class="mut" id="aih1"></div></div></div>
+<div><label>Category</label><select id="ct">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></div><div><label>Expiry (month/year)</label><input type="month" id="ex"></div><div><label>MRP / selling price per unit (Rs.)</label><input type="number" id="mr" min="0" step="0.01" inputmode="decimal"></div><div><label>Brand / manufacturer</label><input id="mf" list="mfl" autocomplete="off" placeholder="e.g. Allergan, Sun Pharma"><datalist id="mfl"></datalist></div><div style="grid-column:1/-1"><label>Composition (salt / active ingredient)</label><input id="cp" placeholder="e.g. Carboxymethylcellulose 0.5%"></div></div>
 <div id="outF" hidden><label>Pick medicine (earliest expiry first)</label><select id="pk"></select></div>
 <div class="g"><div><label>Quantity</label><input type="number" id="qt" min="1" inputmode="numeric"></div>
 <div><label>Bill no. / note (optional)</label><input id="nt"></div><div><label>Entered by</label><input id="by" value="${esc(ls('by')||'')}"></div></div>
 <button class="btn" id="sv">Save entry</button></div>
 <div class="card"><div class="g"><div><label>Entries for date</label><input type="date" id="ld" value="${logDate}"></div></div><div class="tw" id="log"></div></div>`;
-$('#ty').onchange=sync;$('#fb').onchange=()=>{ls('fb',$('#fb').value);refreshEntry()};$('#ld').onchange=e=>{logDate=e.target.value;refreshEntry()};$('#sv').onclick=save;$('#ai1').onclick=()=>aiFill('#med','#mf','#cp','#aih1','#ai1');$('#med').onchange=()=>{const r=stock('All').find(r=>r.med.toLowerCase()===$('#med').value.trim().toLowerCase());if(r){$('#ct').value=r.cat;if(r.mrp)$('#mr').value=r.mrp;if(r.mfr)$('#mf').value=r.mfr;if(r.comp)$('#cp').value=r.comp}};sync();refreshEntry()}
+$('#ty').onchange=sync;$('#fb').onchange=()=>{ls('fb',$('#fb').value);refreshEntry()};$('#ld').onchange=e=>{logDate=e.target.value;refreshEntry()};$('#sv').onclick=save;$('#med').onchange=()=>{const r=stock('All').find(r=>r.med.toLowerCase()===$('#med').value.trim().toLowerCase());if(r){$('#ct').value=r.cat;if(r.mrp)$('#mr').value=r.mrp;if(r.mfr)$('#mf').value=r.mfr;if(r.comp)$('#cp').value=r.comp}};sync();refreshEntry()}
 const tyv=()=>document.querySelector('input[name=ty]:checked').value;
 function sync(){const i=tyv()==='in';$('#inF').hidden=!i;$('#outF').hidden=i;refreshEntry()}
 function refreshEntry(){if(!$('#pk'))return;
@@ -200,7 +200,7 @@ if(q)rows=rows.filter(r=>[r.med,r.mfr,r.comp].join(' ').toLowerCase().includes(q
 const F=[['all','All'],['ok','Non-expired'],['soon','Expiring in 90 days'],['exp','Expired']];
 const grouped=grp&&catF==='All';if(grouped)rows=rows.slice().sort((a,b)=>a.cat.localeCompare(b.cat)||a.med.localeCompare(b.med)||a.exp.localeCompare(b.exp));let lastC=null;
 $('#main').innerHTML=`<div class="g"><div><label>Stock as on date</label><input type="date" id="ao" value="${AS()}" max="${today()}"></div></div><div class="mut" style="margin:6px 0">Stock as on <b>${fmt(AS())}</b> | Last entry saved: ${esc(lastEntry())}</div><div class="cards"><div class="card"><div class="mut">Batches in stock</div><div class="big">${all.length}</div></div><div class="card"><div class="mut">Expiring in 90 days</div><div class="big" style="color:var(--warn)">${so.length}</div></div><div class="card"><div class="mut">Expired, still in stock</div><div class="big" style="color:var(--bad)">${ex.length}</div></div><div class="card"><div class="mut">Stock value at MRP</div><div class="big">${rs(all.reduce((s,r)=>s+r.mrp*r.qty,0))}</div></div></div>
-<div class="bar">${F.map(f=>`<button class="chip ${filt===f[0]?'on':''}" data-f="${f[0]}">${f[1]}</button>`).join('')}<button class="chip ${grp?'on':''}" data-grp="1">🗂️ Group by category</button><button class="chip" data-bulk="1">✨ Fill missing compositions</button></div>
+<div class="bar">${F.map(f=>`<button class="chip ${filt===f[0]?'on':''}" data-f="${f[0]}">${f[1]}</button>`).join('')}<button class="chip ${grp?'on':''}" data-grp="1">🗂️ Group by category</button></div>
 <select id="cf" style="margin-bottom:8px">${['All',...CATS,'Uncategorised'].map(c=>`<option${c===catF?' selected':''}>${esc(c)}</option>`).join('')}</select>
 <input id="sq" placeholder="Search medicine, brand or composition" value="${esc(q)}">
 <div class="card tw">${rows.length?`<table><tr><th>Medicine</th><th>Brand / Manufacturer</th><th>Composition</th><th>Category</th><th>Expiry</th><th class="num">In stock</th><th class="num">MRP</th><th class="num">Value at MRP</th><th>Status</th>${branch==='All'?'<th>Branch</th>':''}<th></th></tr>${rows.map(r=>{const s=status(r.exp);const hd=(grouped&&r.cat!==lastC)?(lastC=r.cat,`<tr><td colspan="${branch==='All'?11:10}" style="font-weight:700;background:var(--bg)">${esc(r.cat)}</td></tr>`):'';return hd+`<tr><td>${esc(r.med)}</td><td>${esc(r.mfr||'')}</td><td style="white-space:normal;min-width:170px">${esc(r.comp||'')}</td><td>${esc(r.cat)}</td><td>${esc(r.exp)}</td><td class="num">${r.qty}</td><td class="num">${r.mrp?rs(r.mrp):''}</td><td class="num">${r.mrp?rs(r.mrp*r.qty):''}</td><td><span class="badge ${s}">${SL[s]}</span></td>${branch==='All'?`<td>${esc(r.branch)}</td>`:''}<td style="white-space:nowrap">${!asOn?`<button class="sm" style="color:var(--tx)" data-em="${esc([r.branch,r.med,r.exp].join('|'))}">Edit</button> `:''}${s==='exp'&&!asOn?`<button class="sm" data-wo="${esc([r.branch,r.med,r.exp,r.qty].join('|'))}">Write off</button>`:''}</td></tr>`}).join('')}</table>`:'<div class="mut">Nothing to show here. Add stock in the Entry tab. 🌱</div>'}</div>`;
@@ -231,7 +231,6 @@ try{for(const a of adj)await col.add({ts:Date.now(),date:today(),branch:branch,t
 /* MR CONTACTS */
 const digits=s=>String(s||'').replace(/\D/g,'');
 function telNo(p){let d=digits(p);if(d.length===11&&d[0]==='0')d=d.slice(1);if(d.length===10)d='91'+d;return d}
-const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
 function rMR(){mrEdit=null;
 $('#main').innerHTML=`<div class="card"><h3 style="margin:0 0 4px" id="mrh">Add a medical representative (MR)</h3><div class="mut">Keep supplier contacts here so anyone on the team can place a reorder quickly.</div>
 <div class="g"><div><label>MR name</label><input id="mn"></div><div><label>Company / manufacturer</label><input id="mc" list="mfl2" autocomplete="off"><datalist id="mfl2"></datalist></div><div><label>Phone</label><input id="mp" type="tel" inputmode="tel"></div><div><label>Email (optional)</label><input id="me" type="email"></div><div><label>Branch</label><select id="mbr"><option>Both</option><option>Delhi</option><option>Gurugram</option></select></div></div>
@@ -257,24 +256,13 @@ function closeM(){const o=$('#ov');if(o)o.remove()}
 function openM(html){closeM();const o=document.createElement('div');o.className='ov';o.id='ov';o.innerHTML='<div class="card">'+html+'</div>';o.addEventListener('mousedown',e=>{if(e.target===o)closeM()});document.body.appendChild(o)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
 const catOpts=sel=>{const L=(!sel||CATS.includes(sel))?CATS:[sel,...CATS];return L.map(c=>`<option${c===sel?' selected':''}>${esc(c)}</option>`).join('')};
-async function aiLookup(name,brand){const{data,error}=await sb.functions.invoke('med-info',{body:{name,brand}});
-if(error){let m=error.message||'failed';try{const b=await error.context.json();if(b&&b.error)m=b.error}catch(e){}throw new Error(m)}
-if(data&&data.error)throw new Error(data.error);return data}
-async function aiFill(medSel,mfSel,cpSel,hintSel,btnSel){const name=$(medSel).value.trim();if(!name)return toast('Type the medicine or brand name first');
-const btn=$(btnSel),h=$(hintSel);btn.disabled=true;btn.textContent='Looking it up...';h.textContent='';
-try{const r=await aiLookup(name,$(mfSel).value.trim());
-if(!r||!r.composition){h.textContent='Could not find a reliable composition'+(r&&r.note?' ('+r.note+')':'')+'. Please type it from the pack.';return}
-$(cpSel).value=r.composition;if(r.manufacturer&&!$(mfSel).value.trim())$(mfSel).value=r.manufacturer;
-h.innerHTML='✨ AI suggestion ('+esc(r.confidence||'unverified')+' confidence). <b>Check it against the pack or strip before saving.</b>'+(safeUrl(r.source_url)?' <a href="'+esc(r.source_url)+'" target="_blank" rel="noopener">Source</a>':'')}
-catch(e){h.textContent='AI lookup not available: '+(e.message||e)}
-finally{btn.disabled=false;btn.textContent='✨ Auto-fill brand & composition'}}
 function openEditMove(id){const m=moves.find(x=>String(x.id)===String(id));if(!m)return;const isIn=m.type==='in';
 openM(`<h3 style="margin:0 0 4px">Edit entry <span class="badge ok">${esc({in:'IN',out:'OUT',writeoff:'WRITE-OFF',adjust:'COUNT ADJ'}[m.type]||m.type)}</span></h3><div class="mut">Fixes this one entry; stock updates automatically. Medicine name, expiry and branch must match the batch exactly, otherwise stock will show as negative.</div>
 <div class="g"><div><label>Date</label><input type="date" id="e_dt" value="${esc(m.date)}"></div><div><label>Branch</label><select id="e_br"><option${m.branch==='Delhi'?' selected':''}>Delhi</option><option${m.branch==='Gurugram'?' selected':''}>Gurugram</option></select></div><div><label>Medicine name</label><input id="e_med" value="${esc(m.med)}"></div><div><label>Expiry (month/year)</label><input type="month" id="e_ex" value="${esc(m.exp)}"></div><div><label>Quantity${m.type==='adjust'?' (+/- adjustment)':''}</label><input type="number" id="e_qt" value="${m.qty}"></div><div><label>Category</label><select id="e_ct">${catOpts(m.cat||'Uncategorised')}</select></div><div><label>MRP per unit (Rs.)</label><input type="number" id="e_mr" min="0" step="0.01" value="${m.mrp||''}"></div>
-${isIn?`<div><label>Brand / manufacturer</label><input id="e_mf" value="${esc(m.manufacturer||'')}"></div><div style="grid-column:1/-1"><label>Composition</label><input id="e_cp" value="${esc(m.composition||'')}"><div style="margin-top:6px"><button type="button" class="sm" style="color:var(--pri)" id="e_ai">✨ Auto-fill brand &amp; composition</button></div><div class="mut" id="e_aih"></div></div>`:''}
+${isIn?`<div><label>Brand / manufacturer</label><input id="e_mf" value="${esc(m.manufacturer||'')}"></div><div style="grid-column:1/-1"><label>Composition</label><input id="e_cp" value="${esc(m.composition||'')}"></div>`:''}
 <div style="grid-column:1/-1"><label>Note</label><input id="e_nt" value="${esc(m.note||'')}"></div></div>
 <div style="display:flex;gap:8px;margin-top:6px"><button class="btn" id="e_sv">Save changes</button><button class="btn" id="e_cx" style="background:var(--mut)">Cancel</button></div>`);
-$('#e_cx').onclick=closeM;if(isIn)$('#e_ai').onclick=()=>aiFill('#e_med','#e_mf','#e_cp','#e_aih','#e_ai');
+$('#e_cx').onclick=closeM;
 $('#e_sv').onclick=async()=>{const qty=parseInt($('#e_qt').value,10),med=$('#e_med').value.trim(),exp=$('#e_ex').value,date=$('#e_dt').value;
 if(!med||!exp||!date)return toast('Date, medicine and expiry are needed');
 if(isNaN(qty)||qty===0||(m.type!=='adjust'&&qty<0))return toast('Enter a valid quantity');
@@ -283,42 +271,16 @@ if(isIn){rec.manufacturer=$('#e_mf').value.trim()||null;rec.composition=$('#e_cp
 try{const{error}=await sb.from('moves').update(rec).eq('id',m.id);if(error)throw error;closeM();toast('Entry updated ✅');await load()}catch(err){toast('Could not update: '+(err.message||err))}}}
 function openEditMed(key){const[b,med,exp]=key.split('|');const r=stock('All').find(x=>x.branch===b&&x.med===med&&x.exp===exp)||{};
 openM(`<h3 style="margin:0 0 4px">Edit medicine details</h3><div class="mut">Name, brand, composition and category change for <b>every batch in both branches</b> of this medicine (renaming to an existing name merges the two). MRP changes only this batch: <b>${esc(b)}, exp ${esc(exp)}</b>.</div>
-<div class="g"><div style="grid-column:1/-1"><label>Medicine name</label><input id="m_med" value="${esc(med)}"></div><div><label>Brand / manufacturer</label><input id="m_mf" value="${esc(r.mfr||'')}"></div><div><label>Category</label><select id="m_ct">${catOpts(r.cat||'Uncategorised')}</select></div><div style="grid-column:1/-1"><label>Composition</label><input id="m_cp" value="${esc(r.comp||'')}"><div style="margin-top:6px"><button type="button" class="sm" style="color:var(--pri)" id="m_ai">✨ Auto-fill brand &amp; composition</button></div><div class="mut" id="m_aih"></div></div><div><label>MRP per unit, this batch (Rs.)</label><input type="number" id="m_mr" min="0" step="0.01" value="${r.mrp||''}"></div></div>
+<div class="g"><div style="grid-column:1/-1"><label>Medicine name</label><input id="m_med" value="${esc(med)}"></div><div><label>Brand / manufacturer</label><input id="m_mf" value="${esc(r.mfr||'')}"></div><div><label>Category</label><select id="m_ct">${catOpts(r.cat||'Uncategorised')}</select></div><div style="grid-column:1/-1"><label>Composition</label><input id="m_cp" value="${esc(r.comp||'')}"></div><div><label>MRP per unit, this batch (Rs.)</label><input type="number" id="m_mr" min="0" step="0.01" value="${r.mrp||''}"></div></div>
 <div style="display:flex;gap:8px;margin-top:6px"><button class="btn" id="m_sv">Save changes</button><button class="btn" id="m_cx" style="background:var(--mut)">Cancel</button></div>`);
-$('#m_cx').onclick=closeM;$('#m_ai').onclick=()=>aiFill('#m_med','#m_mf','#m_cp','#m_aih','#m_ai');
+$('#m_cx').onclick=closeM;
 $('#m_sv').onclick=async()=>{const nn=$('#m_med').value.trim();if(!nn)return toast('Medicine name is needed');
 const vs=[...new Set(moves.filter(x=>x.med.toLowerCase()===med.toLowerCase()).map(x=>x.med))],mrp=+$('#m_mr').value||0;
 try{if(mrp!==(r.mrp||0))for(const v of vs){const{error}=await sb.from('moves').update({mrp}).eq('type','in').eq('branch',b).eq('med',v).eq('exp',exp);if(error)throw error}
 for(const v of vs){const{error}=await sb.from('moves').update({med:nn,manufacturer:$('#m_mf').value.trim()||null,composition:$('#m_cp').value.trim()||null,cat:$('#m_ct').value}).eq('med',v);if(error)throw error}
 closeM();toast('Medicine updated ✅');await load()}catch(err){toast('Could not update: '+(err.message||err))}}}
-/* BULK FILL FOR EXISTING MEDICINES */
-let bulk=null;
-function openBulk(){const nm=new Map();for(const x of moves){const k=x.med.toLowerCase(),o=nm.get(k)||{name:x.med,has:false};if(x.composition)o.has=true;nm.set(k,o)}
-const todo=[...nm.values()].filter(o=>!o.has).map(o=>o.name).sort((a,b)=>a.localeCompare(b));bulk={todo,pos:0};
-openM(`<h3 style="margin:0 0 4px">✨ Fill missing compositions</h3><div class="mut">${todo.length} medicine${todo.length===1?'':'s'} have no composition yet. AI looks each one up on the web, 20 at a time (each lookup is a paid API call). Only high-confidence results are pre-ticked. <b>Untick or fix anything that looks wrong, then apply.</b></div>
-<div class="bar"><button class="btn" id="b_go" style="margin-top:6px"${todo.length?'':' disabled'}>Look up next 20</button><button class="btn" id="b_ap" style="margin-top:6px" disabled>Apply ticked</button><button class="btn" id="b_cx" style="margin-top:6px;background:var(--mut)">Close</button></div><div id="b_st" class="mut"></div><div class="tw"><table id="b_tb"></table></div>`);
-$('#b_go').onclick=bulkGo;$('#b_ap').onclick=bulkApply;$('#b_cx').onclick=closeM;bulkStatus()}
-function bulkStatus(){const s=$('#b_st');if(s)s.textContent=bulk.pos+' of '+bulk.todo.length+' looked up'}
-async function bulkGo(){const go=$('#b_go');go.disabled=true;const start=bulk.pos,batch=bulk.todo.slice(start,start+20);bulk.pos+=batch.length;
-const tb=$('#b_tb');if(start===0)tb.innerHTML='<tr><th></th><th>Medicine</th><th>Brand</th><th>Composition (editable)</th><th>Confidence</th></tr>';
-tb.insertAdjacentHTML('beforeend',batch.map((n,j)=>{const i=start+j;return `<tr id="br${i}"><td><input type="checkbox" id="bk${i}" disabled style="width:auto"></td><td>${esc(n)}</td><td><input id="bm${i}" style="min-width:120px"></td><td><input id="bc${i}" style="min-width:260px" placeholder="looking up..."></td><td id="bs${i}" class="mut">...</td></tr>`}).join(''));
-let next=0;const worker=async()=>{while(next<batch.length&&$('#ov')){const j=next++,i=start+j;let r=null,err='';try{r=await aiLookup(batch[j],'')}catch(e){err=e.message||'failed'}
-if(!$('#ov'))return;const c=$('#bc'+i),k=$('#bk'+i),s=$('#bs'+i);if(!c)continue;c.placeholder='';
-if(r&&r.composition){c.value=r.composition;if(r.manufacturer)$('#bm'+i).value=r.manufacturer;k.checked=r.confidence==='high';k.disabled=false;s.innerHTML=esc(r.confidence||'?')+(safeUrl(r.source_url)?' <a href="'+esc(r.source_url)+'" target="_blank" rel="noopener">source</a>':'')}
-else{s.textContent=err?'error: '+err:'not found';k.disabled=false}}};
-await Promise.all([worker(),worker(),worker()]);
-if(!$('#ov'))return;go.textContent=bulk.pos>=bulk.todo.length?'All looked up':'Look up next 20';go.disabled=bulk.pos>=bulk.todo.length;$('#b_ap').disabled=false;bulkStatus()}
-async function bulkApply(){const items=[];bulk.todo.slice(0,bulk.pos).forEach((n,i)=>{const k=$('#bk'+i);if(k&&k.checked){const c=$('#bc'+i).value.trim();if(c)items.push({i,n,c,m:$('#bm'+i).value.trim()})}});
-if(!items.length)return toast('Tick at least one row');
-if(!confirm('Save composition for '+items.length+' medicine(s)?'))return;
-const btn=$('#b_ap');btn.disabled=true;let ok=0;
-try{for(const it of items){const vs=[...new Set(moves.filter(x=>x.med.toLowerCase()===it.n.toLowerCase()).map(x=>x.med))];
-for(const v of vs){const rec={composition:it.c};if(it.m)rec.manufacturer=it.m;const{error}=await sb.from('moves').update(rec).eq('med',v);if(error)throw error}
-ok++;const row=$('#br'+it.i);if(row)row.remove()}
-toast(ok+' medicines updated ✅');burst();await load()}catch(e){toast('Stopped after '+ok+': '+(e.message||e))}
-if($('#b_ap'))btn.disabled=false}
-document.addEventListener('click',e=>{const a=e.target.closest('[data-ed]'),b=e.target.closest('[data-em]'),c=e.target.closest('[data-grp]'),d=e.target.closest('[data-bulk]');
-if(a)openEditMove(a.dataset.ed);if(b)openEditMed(b.dataset.em);if(c){grp=!grp;ls('grp',grp?'1':'0');rStock()}if(d)openBulk()});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-ed]'),b=e.target.closest('[data-em]'),c=e.target.closest('[data-grp]');
+if(a)openEditMove(a.dataset.ed);if(b)openEditMed(b.dataset.em);if(c){grp=!grp;ls('grp',grp?'1':'0');rStock()}});
 /* SUMMARY */
 function rSummary(){
 const all=stock(branch).filter(r=>r.qty>0),B=branch==='All',ST=r=>status(r.exp),sum=(a,f)=>a.reduce((s,r)=>s+f(r),0);
